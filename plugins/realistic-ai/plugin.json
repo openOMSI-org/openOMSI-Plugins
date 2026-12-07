@@ -1,0 +1,15 @@
+{
+  "id": "realistic-ai",
+  "name": "OMSI Realistic AI",
+  "author": "Sergente23K",
+  "version": "1.0.0",
+  "description": "Advanced AI traffic behaviour for OMSI 2, featuring intelligent traffic perception, realistic driver personalities, cooperative driving and adaptive traffic flow.",
+  "license": "MIT",
+  "tags": [
+    "driving",
+    "traffic",
+    "ai",
+    "realism"
+  ],
+  "homepage": "https://github.com/Sergente23K/OMSI-Realistic-AI"
+}

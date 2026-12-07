@@ -2,22 +2,180 @@
   "version": 1,
   "plugins": [
     {
-      "id": "speed-warning",
-      "name": "Speed warning",
-      "author": "openOMSI",
+      "id": "realistic-ai",
+      "name": "OMSI Realistic AI",
+      "author": "Sergente23K",
       "version": "1.0.0",
-      "description": "Shows a message while the bus is faster than a limit you choose. A small example of a catalog plugin with settings.",
-      "license": "AGPL-3.0-only",
+      "description": "Advanced AI traffic behaviour for OMSI 2, featuring intelligent traffic perception, realistic driver personalities, cooperative driving and adaptive traffic flow.",
+      "license": "MIT",
       "tags": [
         "driving",
-        "example"
+        "traffic",
+        "ai",
+        "realism"
       ],
-      "bytes": 985,
+      "homepage": "https://github.com/Sergente23K/OMSI-Realistic-AI",
+      "bytes": 162738,
       "files": [
         {
+          "path": "adaptive_calibrator.lua",
+          "size": 2839,
+          "sha256": "2d8f327a809ba212cb12ed1c88bb17811bdf8dffe93d05c6c45c725c298c0ffc"
+        },
+        {
+          "path": "ai_controller.lua",
+          "size": 3564,
+          "sha256": "22972bbc2130e9f38003bd53c7b29a32741af993757a4c3dc2dbc65ecf8eac7d"
+        },
+        {
+          "path": "circulating_motion_brain.lua",
+          "size": 3552,
+          "sha256": "22ce3b0535546c165b894f129e85cd710523a81cabbe9399255f949c8225a0e9"
+        },
+        {
+          "path": "config.lua",
+          "size": 7432,
+          "sha256": "de8e7e8df84b12c66cce99d5d4917f5cb4a812673ee10e92c254d144c08a5042"
+        },
+        {
+          "path": "controller_guard.lua",
+          "size": 1874,
+          "sha256": "3bfb8241b78814b19a7741f48cde2465719485f6820ca2c8affb3b9aaa294eed"
+        },
+        {
+          "path": "cut_in_brain.lua",
+          "size": 4384,
+          "sha256": "c09cf89375ba61876814b3baff601af4b2b47cf7a6ba2aa8c1714745624bae1b"
+        },
+        {
+          "path": "decision_engine.lua",
+          "size": 5095,
+          "sha256": "2d1f50324b3bffe43e9f3264b01ec70302dcfdec5e2ca5eb1c9f8162f20e4d5e"
+        },
+        {
+          "path": "driver_profiles.lua",
+          "size": 2801,
+          "sha256": "fdc65cba96ba437c344c6b31f48ef71b5ec180963a1cf1aca6a2ac7bd5a6db72"
+        },
+        {
+          "path": "fleet_brain.lua",
+          "size": 3014,
+          "sha256": "86f748ad2bd8f65c4375ad370ad48225bc1737a3cd4f890b141e66d12602f400"
+        },
+        {
+          "path": "following_calibrator.lua",
+          "size": 2747,
+          "sha256": "8562c1031fc7f3d0a430694bd7011eb53a152552caf0b7ee018dd5230daad330"
+        },
+        {
+          "path": "golf2_adapter.lua",
+          "size": 2086,
+          "sha256": "9f8373b969f5fcc4d6e8550e84e9710af0fe93b22ee4931d5cf367d0ef4ce5af"
+        },
+        {
+          "path": "intersection_brain.lua",
+          "size": 10284,
+          "sha256": "2f737594de926a78a93b04fa250bc591704d57e34ff47aa4512a665d2d0edbd9"
+        },
+        {
+          "path": "intersection_stability.lua",
+          "size": 2641,
+          "sha256": "86996c5b213603c594c8c8c9127b734676a2aeee607ba84d8784b795baa82a75"
+        },
+        {
           "path": "main.lua",
-          "size": 985,
-          "sha256": "19d57b5722d2fa118a8982439a6a428a9350d6eb2559b4da437cb5770a2232a6"
+          "size": 45747,
+          "sha256": "8fa6ec77c91550d680a9f4d3512036ecf18e1a84b1ca191d4f6da539c32f7328"
+        },
+        {
+          "path": "maneuver_brain.lua",
+          "size": 2168,
+          "sha256": "4e7ea9aab78734149380679adad6265a7e54ed0f5388a7daabadf98968f1a052"
+        },
+        {
+          "path": "motion_predictor.lua",
+          "size": 3456,
+          "sha256": "7403c2321c4717692b7411a1c3c27d79cee6df42484b18517dc0410b6392b15b"
+        },
+        {
+          "path": "pedestrian_brain.lua",
+          "size": 2048,
+          "sha256": "471396bb48339507e8ddc5ea8464994540c01ec3abd6f779bfab8b65e9defd96"
+        },
+        {
+          "path": "perception.lua",
+          "size": 5606,
+          "sha256": "ce7dbccd5c020c9670f0b56dcd2b2713de78c283515bbfdc8f09c897fbb5edff"
+        },
+        {
+          "path": "player_perception.lua",
+          "size": 3926,
+          "sha256": "6ef2be46d9db7c2ce8db17fe5495f2efdc5b76425a646aa4f719625ed5b02218"
+        },
+        {
+          "path": "player_telemetry.lua",
+          "size": 2217,
+          "sha256": "45b585a12ae80a378654616e91963c3ca007a93dec85d0bcf23e344f807c3bcc"
+        },
+        {
+          "path": "queue_wave_brain.lua",
+          "size": 1976,
+          "sha256": "a60e9990ec3c73b5e12dbb390ef8c39c799a8cb917e24c48a246d2a007cc311a"
+        },
+        {
+          "path": "right_of_way.lua",
+          "size": 2207,
+          "sha256": "a19841371ccc5ed4c4553b57bf323b96d539d26d4cfe2d3746f598a9e8f56b61"
+        },
+        {
+          "path": "risk_tracker.lua",
+          "size": 1909,
+          "sha256": "aad0c5247b8be22cbcc77e6f79f1a2e872eec38da90bf688d069ec4b596515ee"
+        },
+        {
+          "path": "shadow_controller.lua",
+          "size": 5815,
+          "sha256": "83e2b6dedecf469ce13d1f7761ff00554b18377f08c3dd88dde59a320138aef8"
+        },
+        {
+          "path": "speed_advisor.lua",
+          "size": 858,
+          "sha256": "33db573587142579afc81885c87298f5983e19304caadb2a2c05052a4f4f5479"
+        },
+        {
+          "path": "stopped_vehicle_brain.lua",
+          "size": 3679,
+          "sha256": "f99fbfedd02660ab3cd72ecb2d9cc527db943377688f57edd25de003af9aca4d"
+        },
+        {
+          "path": "strategy_engine.lua",
+          "size": 2955,
+          "sha256": "88031c203cfb0cfe5998a39a579a241968a3aaed005c556b5719bf37b7aa9c74"
+        },
+        {
+          "path": "telemetry_recorder.lua",
+          "size": 4794,
+          "sha256": "7ebc8503eca52340b1e417cf1ad55b54469804d3e333fc4b2bd349532aafdaf9"
+        },
+        {
+          "path": "traffic_brain.lua",
+          "size": 10137,
+          "sha256": "c60466516835ea686cb0f3c67398815654e266d43e44ca636d6f28e71ef6d840"
+        },
+        {
+          "path": "traffic_context.lua",
+          "size": 1737,
+          "sha256": "a108237f98bb093149ab5464de6215e6f0901c9d363ddf50752c8ce7100dfe47"
+        },
+        {
+          "path": "traffic_flow_brain.lua",
+          "size": 6010,
+          "sha256": "b9b250152a58241ed0c32be05a256f0184fa4a906ed3913f27bb6c124d37a815"
+        },
+        {
+          "path": "variable_probe.lua",
+          "size": 3180,
+          "sha256": "99baf72c5d7ada0ac04ecc0c7c35488c890732316371c9106b87d49d8f7310e9"
         }
       ]
     }
