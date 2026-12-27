@@ -2,6 +2,94 @@
   "version": 1,
   "plugins": [
     {
+      "id": "controle-billets",
+      "name": "Contrôle des titres de transport",
+      "author": "AlexLiveFrr",
+      "version": "1.0.0",
+      "description": "Some passengers board without a ticket. Check them at a stop, collect fines, keep the cash desk and get a report at the end of the duty.",
+      "license": "MIT",
+      "tags": [
+        "tickets",
+        "passengers",
+        "career"
+      ],
+      "min_game": "0.3.38",
+      "bytes": 13026,
+      "files": [
+        {
+          "path": "main.lua",
+          "size": 13026,
+          "sha256": "6c8c060ae99bec5c52bb77ef3531575682fca37c7d0b8e5203a65609c215e424"
+        }
+      ]
+    },
+    {
+      "id": "diagnostic-mods",
+      "name": "Diagnostic de mods",
+      "author": "AlexLiveFrr",
+      "version": "1.0.0",
+      "description": "Checks the loaded map, bus, HOF, tickets and timetable for common mod problems, notes slow tiles, crashes at a standstill and roads without lanes, and writes a report file for bug reports. Nothing is sent anywhere.",
+      "license": "MIT",
+      "tags": [
+        "tools",
+        "modding",
+        "debug"
+      ],
+      "min_game": "0.3.40",
+      "bytes": 16925,
+      "files": [
+        {
+          "path": "main.lua",
+          "size": 16925,
+          "sha256": "9c28bf6acbc90fb2ff1cdff36a2902ed97144291eaeee8045b5d1abe9581a0b3"
+        }
+      ]
+    },
+    {
+      "id": "enregistreur-trajets",
+      "name": "Enregistreur de trajets",
+      "author": "AlexLiveFrr",
+      "version": "1.0.0",
+      "description": "Records every trip (route, speed, delay, stops, crashes) to JSON and a text summary you can share, keeps best times, and draws a recorded trip on the road as a speed-coloured trace. Files stay on your computer.",
+      "license": "MIT",
+      "tags": [
+        "recording",
+        "statistics",
+        "duty"
+      ],
+      "min_game": "0.3.36",
+      "bytes": 19073,
+      "files": [
+        {
+          "path": "main.lua",
+          "size": 19073,
+          "sha256": "4c9b13ea42a12e9fc5b021bb0e4c811d717f63f01757d4ee39e8d4ce540c8ba3"
+        }
+      ]
+    },
+    {
+      "id": "prise-de-service",
+      "name": "Prise de service réaliste",
+      "author": "AlexLiveFrr",
+      "version": "1.0.0",
+      "description": "A depot checklist before you leave (brake, electrics, engine, air pressure, lights, indicator and horn test, destination, doors) and a parking checklist at the end of the duty.",
+      "license": "MIT",
+      "tags": [
+        "driving",
+        "realism",
+        "checklist"
+      ],
+      "min_game": "0.3.38",
+      "bytes": 12227,
+      "files": [
+        {
+          "path": "main.lua",
+          "size": 12227,
+          "sha256": "4681d7ef088699e40b354124b375db07d5ca0eb0270d7298bd133d67e08a0558"
+        }
+      ]
+    },
+    {
       "id": "speed-warning",
       "name": "Speed warning",
       "author": "openOMSI",
