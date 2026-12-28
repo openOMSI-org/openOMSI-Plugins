@@ -1,8 +1,8 @@
 {
   "id": "controle-billets",
-  "name": "Contrôle des titres de transport",
+  "name": "Ticket inspection",
   "author": "AlexLiveFrr",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Some passengers board without a ticket. Check them at a stop, collect fines, keep the cash desk and get a report at the end of the duty.",
   "license": "MIT",
   "tags": ["tickets", "passengers", "career"],

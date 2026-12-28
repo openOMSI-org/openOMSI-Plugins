@@ -32,7 +32,8 @@ MAX_FILES = 200
 LICENSES = {"AGPL-3.0-only", "AGPL-3.0-or-later", "GPL-3.0-only", "GPL-3.0-or-later", "GPL-2.0-or-later",
             "LGPL-3.0-or-later", "MPL-2.0", "MIT", "BSD-2-Clause", "BSD-3-Clause", "Apache-2.0", "ISC",
             "Unlicense", "CC0-1.0", "Zlib"}
-FIELDS = {"id", "name", "author", "version", "description", "license", "tags", "homepage", "min_game"}
+FIELDS = {"id", "name", "author", "version", "description", "license", "tags", "homepage", "min_game", "platforms"}
+PLATFORMS = ("windows", "macos", "linux", "android", "ios")
 
 
 def problems_of(folder: Path):
@@ -64,6 +65,9 @@ def problems_of(folder: Path):
         out.append(f"{folder.name}: homepage must be a plain https address")
     if "min_game" in meta and not (isinstance(meta["min_game"], str) and SEMVER.match(meta["min_game"])):
         out.append(f"{folder.name}: min_game must be MAJOR.MINOR.PATCH")
+    chosen = meta.get("platforms", ["windows"])
+    if not isinstance(chosen, list) or not chosen or not all(p in PLATFORMS for p in chosen) or len(set(chosen)) != len(chosen):
+        out.append(f"{folder.name}: platforms must be a list of {', '.join(PLATFORMS)}, each once (leave it out for all of them)")
 
     files, total = [], 0
     for p in sorted(folder.rglob("*")):
@@ -90,7 +94,7 @@ def problems_of(folder: Path):
         out.append(f"{folder.name}: more than {MAX_FILES} files")
     if total > MAX_PLUGIN:
         out.append(f"{folder.name}: larger than {MAX_PLUGIN // 1024 // 1024} MB in all")
-    entry = {k: meta[k] for k in ("id", "name", "author", "version", "description", "license", "tags", "homepage", "min_game") if k in meta}
+    entry = {k: meta[k] for k in ("id", "name", "author", "version", "description", "license", "tags", "homepage", "min_game", "platforms") if k in meta}
     entry.setdefault("tags", [])
     entry["bytes"] = total
     entry["files"] = files

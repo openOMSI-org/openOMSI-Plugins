@@ -18,11 +18,17 @@
      "license": "MIT",
      "tags": ["driving"],
      "homepage": "https://github.com/you/my-plugin",
-     "min_game": "0.3.55"
+     "min_game": "0.3.55",
+     "platforms": ["windows", "macos", "linux"]
    }
    ```
 
-   `homepage` and `min_game` may be left out. `license` is the SPDX id of an open source
+   `name`, `description` and the texts in the game are in English; other languages can be added
+   beside it. `homepage`, `min_game` and `platforms` may be left out. `platforms` names the
+   systems the plugin is for, of `windows`, `macos`, `linux`, `android` and `ios`; without it, the
+   plugin is for all of them. Launchers from 0.3.67 show it on those systems only. On a phone there
+   are no keys: whatever a hotkey does also needs a button or a line in the pause menu
+   (`omsi.ui.set_menu_item`). `license` is the SPDX id of an open source
    licence (`tools/build_catalog.py` lists the ones taken): everyone can read and improve what
    runs in their game.
 4. Run `python3 tools/build_catalog.py` and commit `catalog.json` with the plugin. Check

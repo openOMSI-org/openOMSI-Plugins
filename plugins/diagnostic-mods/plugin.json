@@ -1,8 +1,8 @@
 {
   "id": "diagnostic-mods",
-  "name": "Diagnostic de mods",
+  "name": "Mod checker",
   "author": "AlexLiveFrr",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Checks the loaded map, bus, HOF, tickets and timetable for common mod problems, notes slow tiles, crashes at a standstill and roads without lanes, and writes a report file for bug reports. Nothing is sent anywhere.",
   "license": "MIT",
   "tags": ["tools", "modding", "debug"],
