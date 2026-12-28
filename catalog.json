@@ -162,6 +162,194 @@
           "sha256": "19d57b5722d2fa118a8982439a6a428a9350d6eb2559b4da437cb5770a2232a6"
         }
       ]
+    },
+    {
+      "id": "traffic-offences",
+      "name": "Traffic offences",
+      "author": "Thibaut, openOMSI Team",
+      "version": "1.0.0",
+      "description": "Fines you for speeding, red lights, stop signs you roll over, turns without the indicator and driving at night without headlights. Each rule can be switched off; the pause menu shows your record.",
+      "license": "MIT",
+      "tags": [
+        "driving",
+        "realism"
+      ],
+      "min_game": "0.3.67",
+      "picture": "cover.jpg",
+      "official": true,
+      "bytes": 471337,
+      "files": [
+        {
+          "path": "cover.jpg",
+          "size": 133863,
+          "sha256": "f069be0c2915c2baea17b7aa8a9f9ad5614b54f5bd75564ecc9e3378f326e761"
+        },
+        {
+          "path": "main.lua",
+          "size": 10960,
+          "sha256": "6b07ed07d306f44766ac35ad26d92b958e1f5b037594be5009265ca8b53484a3"
+        },
+        {
+          "path": "signs/headlights.png",
+          "size": 10520,
+          "sha256": "4fafea5109d33532c3d3f8203f6b0835478949579093fa84f5cbbc9d861dd976"
+        },
+        {
+          "path": "signs/indicator_left.png",
+          "size": 8248,
+          "sha256": "2199b573c209604c88da80be9e92cc15892a83d9621339978188e0d372dfec5d"
+        },
+        {
+          "path": "signs/indicator_right.png",
+          "size": 7996,
+          "sha256": "6cc6ffbcd96c7754db1e51804eec930c6c1405b51e0bb01a0ada9aeb77834f58"
+        },
+        {
+          "path": "signs/limit.png",
+          "size": 9086,
+          "sha256": "17b74fe5b602e6f580cb2cea2ad01110bff8f3295b8a54cc489028a38f0635c9"
+        },
+        {
+          "path": "signs/limit_10.png",
+          "size": 10756,
+          "sha256": "e6dfdad1008622b80c908f06bbdd19e573657afa716924a82df94fd6fb3f9b5e"
+        },
+        {
+          "path": "signs/limit_100.png",
+          "size": 11245,
+          "sha256": "a94d452df142342b12672bf1c9245619de58274108496637ff337e0a229e62ac"
+        },
+        {
+          "path": "signs/limit_105.png",
+          "size": 11085,
+          "sha256": "4cb9e24807ba1cb77617166c48f92831dae54c5151686a9f99fb60aedcebaf77"
+        },
+        {
+          "path": "signs/limit_110.png",
+          "size": 10464,
+          "sha256": "f1f3c8a2c640dc6a745193cec7f586e074324d05a8eacf55d1fcddceb322ddad"
+        },
+        {
+          "path": "signs/limit_115.png",
+          "size": 10171,
+          "sha256": "cb84081570b8a4f16fd5f6c73e75acc06a1db26fac0667bedc4cb4bb0e6a17f9"
+        },
+        {
+          "path": "signs/limit_120.png",
+          "size": 11070,
+          "sha256": "14d0a65516e87ada281837ae8411af2bd0976f8e466572b981d8b10d59f6b0b8"
+        },
+        {
+          "path": "signs/limit_125.png",
+          "size": 10851,
+          "sha256": "bd71799865aa8119c3fc752ebe49a6b812503a372fc60ec304e8361442ea3dbc"
+        },
+        {
+          "path": "signs/limit_130.png",
+          "size": 11204,
+          "sha256": "6dea4e1ec41c3f38f5f3ae7cb5c5be5abf9e722c6ba75d0c6baace0723b8aa56"
+        },
+        {
+          "path": "signs/limit_15.png",
+          "size": 10442,
+          "sha256": "529f02cb9465ede439ef31dfb8dab2286221cdf1ade413fd6fe44129e7ac66df"
+        },
+        {
+          "path": "signs/limit_20.png",
+          "size": 11387,
+          "sha256": "7da7878390ede7a894caf28b5c2cb7f01569d6e5b2199ee5c33c2662bfc6e732"
+        },
+        {
+          "path": "signs/limit_25.png",
+          "size": 11062,
+          "sha256": "f4a7ed6980e9f3ceae0ef0bda170521151754130b60cd4db95fb427485fa50f5"
+        },
+        {
+          "path": "signs/limit_30.png",
+          "size": 11586,
+          "sha256": "4f73c6232924d6aac19a4cee272b322b1ee45bceb1f09df69384e77c19667c3f"
+        },
+        {
+          "path": "signs/limit_35.png",
+          "size": 11361,
+          "sha256": "874fc060c4ef4531ff7b3976807bd4fce12e336cd053b1a0ba91d7e9a1bd02fc"
+        },
+        {
+          "path": "signs/limit_40.png",
+          "size": 10934,
+          "sha256": "aed5d4c49a295cbc1e021f7de09ca6e0bcc742d6bd0fcc652330c2ff6676b12c"
+        },
+        {
+          "path": "signs/limit_45.png",
+          "size": 10699,
+          "sha256": "034edf49da95e02db51a798e4aca069e1e47b5ecbc99ee2fdf923f0db5d67221"
+        },
+        {
+          "path": "signs/limit_50.png",
+          "size": 11420,
+          "sha256": "3ff3e4174124d4c2acc1d3d6e6dec3977b2938da3bc0abc741e9c641aa2faf65"
+        },
+        {
+          "path": "signs/limit_55.png",
+          "size": 10431,
+          "sha256": "10359b21c5fea6262bab512cb2b9e5855e2c92f81bec5785705e768ba00ef5a9"
+        },
+        {
+          "path": "signs/limit_60.png",
+          "size": 11716,
+          "sha256": "c6142efd27ba46167f870e48cc5ee790474dcfde0297313fcf55fb23d4f3a369"
+        },
+        {
+          "path": "signs/limit_65.png",
+          "size": 11503,
+          "sha256": "c7ba8d4847534996b9eb860c142402d5589462cc64fec6ffa4f79fa4e5396dd7"
+        },
+        {
+          "path": "signs/limit_70.png",
+          "size": 11019,
+          "sha256": "da80301ca6e078b8c187ebb50d332c2e6140cace2b21b58cef9253c0fc6b35b7"
+        },
+        {
+          "path": "signs/limit_75.png",
+          "size": 10726,
+          "sha256": "67d82fd8ab7aa0180acd287a31cd2bb1cf66d05f8d90e33665e9f20e805a1832"
+        },
+        {
+          "path": "signs/limit_80.png",
+          "size": 11792,
+          "sha256": "19f7205925f5cee8a749191e042ede0be0b9f1093bd13744f1825c945989d4bd"
+        },
+        {
+          "path": "signs/limit_85.png",
+          "size": 11541,
+          "sha256": "48be82458749f454b32bb9c460b1b05b657472f2c6deac813057024ad35526a5"
+        },
+        {
+          "path": "signs/limit_90.png",
+          "size": 11744,
+          "sha256": "1e676ec9d6ced7af73e925a25ec661aac0d02ee192a245fe2717bc1a53684f05"
+        },
+        {
+          "path": "signs/limit_95.png",
+          "size": 11519,
+          "sha256": "62b2049294017884a8f1fbe85ba15a12419f0e3697ad4dfd4443c1de858d17ce"
+        },
+        {
+          "path": "signs/red_light.png",
+          "size": 6165,
+          "sha256": "87604bc3b4700c097bf3709778ac4403ec3f54386dd89c9671565bc211334634"
+        },
+        {
+          "path": "signs/stop_sign.png",
+          "size": 4679,
+          "sha256": "a5669436e314de945028c6cd450cb054dbe57166ce1b4b5efb416131d86794e6"
+        },
+        {
+          "path": "texts.lua",
+          "size": 2092,
+          "sha256": "d59c126f2d9ffcac997d848f7086c895f49b3374b9774b5b9d836e268046aac0"
+        }
+      ]
     }
   ]
 }

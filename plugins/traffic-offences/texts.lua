@@ -1,0 +1,36 @@
+local TEXTS = {
+  en = {
+    title = "Traffic offences", total = "Fines", in_all = "Offences in all: %d", none = "No offence",
+    tolerance = "Speed tolerance (km/h)", only_on_duty = "Only while on a duty",
+    flash = "Camera flash when caught speeding or at a red light",
+    speeding = "Speeding",
+    red_light = "Red light", red_light_text = "You drove past a red light",
+    stop_sign = "Stop sign", stop_sign_text = "You did not come to a halt",
+    indicator = "No indicator", indicator_left = "Left turn without indicating",
+    indicator_right = "Right turn without indicating",
+    headlights = "No headlights", headlights_text = "Driving in the dark",
+  },
+  fr = {
+    title = "Infractions routières", total = "Amendes", in_all = "Infractions au total : %d", none = "Aucune infraction",
+    tolerance = "Tolérance de vitesse (km/h)", only_on_duty = "Seulement pendant un service",
+    flash = "Flash du radar (vitesse et feu rouge)",
+    speeding = "Excès de vitesse",
+    red_light = "Feu rouge grillé", red_light_text = "Vous êtes passé au rouge",
+    stop_sign = "Stop non marqué", stop_sign_text = "Vous n'avez pas marqué l'arrêt",
+    indicator = "Clignotant oublié", indicator_left = "Virage à gauche sans clignotant",
+    indicator_right = "Virage à droite sans clignotant",
+    headlights = "Feux éteints", headlights_text = "Conduite de nuit sans feux",
+  },
+  de = {
+    title = "Verkehrsverstöße", total = "Bußgelder", in_all = "Verstöße insgesamt: %d", none = "Kein Verstoß",
+    tolerance = "Geschwindigkeitstoleranz (km/h)", only_on_duty = "Nur während eines Dienstes",
+    flash = "Blitzer (Geschwindigkeit und rote Ampel)",
+    speeding = "Zu schnell",
+    red_light = "Rote Ampel", red_light_text = "Du bist bei Rot gefahren",
+    stop_sign = "Stoppschild", stop_sign_text = "Du hast nicht angehalten",
+    indicator = "Nicht geblinkt", indicator_left = "Links abgebogen ohne Blinker",
+    indicator_right = "Rechts abgebogen ohne Blinker",
+    headlights = "Ohne Licht", headlights_text = "Fahrt im Dunkeln ohne Licht",
+  },
+}
+return TEXTS

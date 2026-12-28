@@ -22,5 +22,7 @@ jobs:
             luac5.4 -p "$f" || { echo "::error file=$f::does not compile (Lua 5.4)"; status=1; }
           done < <(find plugins -name '*.lua' -print0)
           exit $status
+      - name: Tests of the plugins
+        run: for t in tests/*.lua; do lua5.4 "$t" || exit 1; done
       - name: Rules and catalog.json
         run: python3 tools/build_catalog.py --check
