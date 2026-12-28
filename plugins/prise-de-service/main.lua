@@ -1,33 +1,33 @@
--- Prise de service réaliste
+-- Realistic start of duty
 --
--- Avant de partir, le chauffeur suit une checklist comme dans un vrai dépôt : frein de
--- stationnement, électricité, moteur, montée en pression de l'air, feux, essai des
--- clignotants et du klaxon, girouette, portes, tour du véhicule. Le plugin coche tout seul ce
--- qu'il peut lire sur le bus. À la fin du service, une checklist de remisage suit.
+-- Before leaving, the driver goes through a checklist as in a real depot: parking brake,
+-- electrics, engine, air pressure, lights, a test of the indicators and the horn,
+-- destination, doors, a walk round the bus. The plugin ticks by itself what it can read from
+-- the bus. At the end of the duty a parking checklist follows.
 --
--- La checklist s'ouvre quand on monte dans un bus froid ou qu'on prend un service.
--- Ctrl+J l'ouvre ou la ferme ; elle est aussi dans le menu pause (Échap).
+-- The checklist opens when you get into a cold bus or take a duty.
+-- Ctrl+J opens or closes it; it is in the pause menu (Esc) too.
 
 local fmt, ui = omsi.fmt, omsi.ui
 local PANEL = "checklist"
 
 local settings = omsi.plugin.settings({
-  { key = "auto", type = "bool", label = "Ouvrir la checklist en montant dans un bus froid", default = true },
-  { key = "feux", type = "choice", label = "Feux de croisement exigés", choices = { "toujours", "la nuit", "jamais" }, default = "toujours" },
-  { key = "attente_air", type = "number", label = "Montée en pression de l'air (s)", default = 30, min = 0, max = 180, step = 5 },
-  { key = "var_pression", type = "text", label = "Variable de pression du bus (vide : minuterie)", default = "" },
-  { key = "seuil_pression", type = "number", label = "Pression minimale (unité du bus)", default = 7, min = 0, max = 20, step = 0.5 },
-  { key = "fin_service", type = "bool", label = "Checklist de remisage en fin de service", default = true },
-}, "Prise de service")
+  { key = "auto", type = "bool", label = "Open the checklist when you get into a cold bus", default = true },
+  { key = "feux", type = "choice", label = "Dipped headlights required", choices = { "always", "at night", "never" }, default = "always" },
+  { key = "attente_air", type = "number", label = "Time for the air pressure to build up (s)", default = 30, min = 0, max = 180, step = 5 },
+  { key = "var_pression", type = "text", label = "The bus's pressure variable (empty: a timer)", default = "" },
+  { key = "seuil_pression", type = "number", label = "Lowest pressure (in the bus's unit)", default = 7, min = 0, max = 20, step = 0.5 },
+  { key = "fin_service", type = "bool", label = "Parking checklist at the end of the duty", default = true },
+}, "Start of duty")
 
 omsi.on("setting", function(key, value) settings[key] = value end)
 
 local stats = omsi.storage.get("stats") or { done = 0, early = 0, best = nil, total_time = 0, parked = 0 }
 
--- État de la checklist en cours
+-- State of the checklist under way
 local list = nil          -- { kind = "start" | "end", items, started, done_at, warned }
-local seen = {}           -- ce qui s'est passé depuis l'ouverture : clignotants, klaxon
-local engine_since = nil  -- temps de jeu où le moteur a démarré
+local seen = {}           -- what happened since it opened: indicators, horn
+local engine_since = nil  -- game time at which the engine started
 
 local function is_night()
   local alt = omsi.sys("SunAlt")
@@ -35,23 +35,23 @@ local function is_night()
 end
 
 local function lights_needed()
-  if settings.feux == "toujours" then return true end
-  if settings.feux == "la nuit" then return is_night() end
+  if settings.feux == "always" then return true end
+  if settings.feux == "at night" then return is_night() end
   return false
 end
 
--- Chaque point : id, label, check() -> true / false / nil (nil : le bus ne le dit pas),
--- sticky (une fois fait, il reste fait), manual (le chauffeur le coche).
+-- Each item: id, label, check() -> true / false / nil (nil: the bus does not say),
+-- sticky (once done, it stays done), manual (the driver ticks it).
 
 local function start_items()
   return {
-    { id = "handbrake", label = "Frein de stationnement serré", sticky = true,
+    { id = "handbrake", label = "Parking brake on", sticky = true,
       check = function() return omsi.bus.handbrake() end },
-    { id = "electrics", label = "Batterie et électricité", sticky = true,
+    { id = "electrics", label = "Battery and electrics", sticky = true,
       check = function() return omsi.bus.electrics() end },
-    { id = "engine", label = "Moteur démarré", sticky = true,
+    { id = "engine", label = "Engine running", sticky = true,
       check = function() return omsi.bus.engine_running() end },
-    { id = "air", label = "Pression d'air", sticky = true,
+    { id = "air", label = "Air pressure", sticky = true,
       check = function(item)
         local name = fmt.trim(settings.var_pression or "")
         if name ~= "" then
@@ -62,71 +62,71 @@ local function start_items()
           end
         end
         if not engine_since then
-          item.detail = "moteur arrêté"
+          item.detail = "engine off"
           return false
         end
         local left = settings.attente_air - (omsi.time() - engine_since)
-        item.detail = left > 0 and string.format("encore %d s", math.ceil(left)) or nil
+        item.detail = left > 0 and string.format("%d s left", math.ceil(left)) or nil
         return left <= 0
       end },
-    { id = "lights", label = "Feux de croisement",
+    { id = "lights", label = "Dipped headlights",
       check = function(item)
-        if not lights_needed() then item.detail = "pas exigés"; return true end
+        if not lights_needed() then item.detail = "not required"; return true end
         local h = omsi.bus.headlights()
         if h == nil then return nil end
         item.detail = nil
         return h >= 2
       end },
-    { id = "indicators", label = "Essai des clignotants gauche et droit", sticky = true,
+    { id = "indicators", label = "Left and right indicators tested", sticky = true,
       check = function(item)
         if omsi.bus.indicator() == nil then return nil end
-        item.detail = "G " .. (seen.left and "ok" or "-") .. "  D " .. (seen.right and "ok" or "-")
+        item.detail = "L " .. (seen.left and "ok" or "-") .. "  R " .. (seen.right and "ok" or "-")
         return seen.left and seen.right
       end },
-    { id = "horn", label = "Essai du klaxon", sticky = true,
+    { id = "horn", label = "Horn tested", sticky = true,
       check = function() return seen.horn == true end },
-    { id = "destination", label = "Girouette réglée", sticky = true,
+    { id = "destination", label = "Destination set", sticky = true,
       check = function(item)
         local name = omsi.bus.destination()
         if #omsi.bus.destinations() == 0 then return nil end
         item.detail = name
         return name ~= nil and name ~= ""
       end },
-    { id = "doors", label = "Portes fermées",
+    { id = "doors", label = "Doors closed",
       check = function()
         local open = omsi.bus.doors_open()
         if open == nil then return nil end
         return not open
       end },
-    { id = "walk", label = "Tour du véhicule (cliquer)", manual = true },
+    { id = "walk", label = "Walk round the bus (tick when done)", manual = true },
   }
 end
 
 local function end_items()
   return {
-    { id = "stopped", label = "Bus à l'arrêt", check = function() return math.abs(omsi.speed()) < 1 end },
-    { id = "empty", label = "Plus aucun passager à bord", check = function()
+    { id = "stopped", label = "Bus standing still", check = function() return math.abs(omsi.speed()) < 1 end },
+    { id = "empty", label = "Nobody left on board", check = function()
         local n = omsi.bus.passengers()
         if n == nil then return nil end
         return n == 0
       end },
-    { id = "handbrake", label = "Frein de stationnement serré", check = function() return omsi.bus.handbrake() end },
-    { id = "doors", label = "Portes fermées", check = function()
+    { id = "handbrake", label = "Parking brake on", check = function() return omsi.bus.handbrake() end },
+    { id = "doors", label = "Doors closed", check = function()
         local open = omsi.bus.doors_open()
         if open == nil then return nil end
         return not open
       end },
-    { id = "lights", label = "Feux éteints", check = function()
+    { id = "lights", label = "Lights off", check = function()
         local h = omsi.bus.headlights()
         if h == nil then return nil end
         return h == 0
       end },
-    { id = "engine", label = "Moteur coupé", check = function()
+    { id = "engine", label = "Engine off", check = function()
         local r = omsi.bus.engine_running()
         if r == nil then return nil end
         return not r
       end },
-    { id = "electrics", label = "Électricité coupée", check = function()
+    { id = "electrics", label = "Electrics off", check = function()
         local e = omsi.bus.electrics()
         if e == nil then return nil end
         return not e
@@ -134,7 +134,7 @@ local function end_items()
   }
 end
 
--- Le panneau -----------------------------------------------------------------------------
+-- The panel -------------------------------------------------------------------------------
 
 local function count_done()
   local done = 0
@@ -150,7 +150,7 @@ local function show_panel()
     return
   end
   local done, total = count_done(), #list.items
-  local title = list.kind == "start" and "Prise de service" or "Remisage du bus"
+  local title = list.kind == "start" and "Start of duty" or "Parking the bus"
   local children = {
     { type = "row", children = {
       { type = "icon", name = list.kind == "start" and "departure_board" or "garage", color = "#F47F30" },
@@ -164,7 +164,7 @@ local function show_panel()
     local row = { type = "row", id = item.manual and ("item_" .. item.id) or nil, clickable = item.manual or nil, children = {
       { type = "icon", name = item.ok and "check_circle" or "stop_circle", size = 18,
         color = item.ok and "#34B26E" or (item.na and "#5F6368" or "#9AA0A6") },
-      { type = "text", text = item.label .. (item.na and " (non disponible)" or ""), color = color, grow = true, wrap = false },
+      { type = "text", text = item.label .. (item.na and " (not available)" or ""), color = color, grow = true, wrap = false },
     } }
     if item.detail and not item.ok then
       row.children[#row.children + 1] = { type = "text", text = item.detail, size = 12, color = "#F4B400" }
@@ -173,12 +173,12 @@ local function show_panel()
   end
   if list.kind == "start" and list.warned then
     children[#children + 1] = { type = "box", color = "#FF5F57", children = {
-      { type = "text", text = "Départ avant la fin de la checklist !", size = 13 },
+      { type = "text", text = "You left before the checklist was done!", size = 13 },
     } }
   end
   children[#children + 1] = { type = "row", children = {
-    { type = "text", text = "Durée : " .. fmt.duration(omsi.time() - list.started), size = 12, color = "#9AA0A6", grow = true },
-    { type = "button", id = "close", text = "Fermer", icon = "close" },
+    { type = "text", text = "Time: " .. fmt.duration(omsi.time() - list.started), size = 12, color = "#9AA0A6", grow = true },
+    { type = "button", id = "close", text = "Close", icon = "close" },
   } }
   ui.set(PANEL, {
     anchor = "top_right", x = 16, y = 220, width = 330, accent = "#F47F30",
@@ -204,12 +204,12 @@ local function complete()
     stats.total_time = stats.total_time + took
     local record = not list.warned and (stats.best == nil or took < stats.best)
     if record then stats.best = took end
-    ui.toast(string.format("Checklist validée en %s%s. Bonne route !", fmt.duration(took), record and " (record)" or ""),
-      { title = "Prise de service", icon = "check_circle", color = "#34B26E", seconds = 6 })
+    ui.toast(string.format("Checklist done in %s%s. Have a good trip!", fmt.duration(took), record and " (record)" or ""),
+      { title = "Start of duty", icon = "check_circle", color = "#34B26E", seconds = 6 })
   else
     stats.parked = stats.parked + 1
-    ui.toast("Le bus est remisé correctement. Fin de service !",
-      { title = "Remisage", icon = "garage", color = "#34B26E", seconds = 6 })
+    ui.toast("The bus is parked properly. End of duty!",
+      { title = "Parking", icon = "garage", color = "#34B26E", seconds = 6 })
   end
   omsi.storage.set("stats", stats)
   omsi.storage.save()
@@ -220,7 +220,7 @@ local function complete()
   end)
 end
 
--- Mise à jour ----------------------------------------------------------------------------
+-- Update ----------------------------------------------------------------------------------
 
 
 omsi.every(0.5, function()
@@ -234,20 +234,20 @@ omsi.every(0.5, function()
         result = nil
       end
       if result == nil then
-        item.ok, item.na = true, true   -- le bus ne le montre pas : on ne bloque pas dessus
+        item.ok, item.na = true, true   -- the bus does not show it: it does not hold up the list
       else
         item.ok, item.na = result == true, false
       end
     end
   end
 
-  -- Un départ avant la fin de la checklist
+  -- Left before the checklist was done
   if list.kind == "start" and math.abs(omsi.speed()) > 3 and count_done() < #list.items then
     if not list.warned then
       list.warned = true
       stats.early = stats.early + 1
       omsi.storage.set("stats", stats)
-      omsi.game.notify("Vous partez avant d'avoir terminé la checklist de prise de service.", "warning", 6)
+      omsi.game.notify("You are leaving before the start of duty checklist is done.", "warning", 6)
     end
   end
 
@@ -258,7 +258,7 @@ omsi.every(0.5, function()
   end
 end)
 
--- Ce que le plugin doit voir passer ----------------------------------------------------------
+-- What the plugin has to see happen -------------------------------------------------------
 
 omsi.on("indicator", function(new)
   if new == "left" then seen.left = true end
@@ -298,12 +298,12 @@ local function toggle()
 end
 
 omsi.input.hotkey("Ctrl+KeyJ", toggle)
-ui.set_menu_item("checklist", "Checklist de prise de service", "departure_board")
-ui.set_menu_item("remisage", "Checklist de remisage", "garage")
+ui.set_menu_item("checklist", "Start of duty checklist", "departure_board")
+ui.set_menu_item("remisage", "Parking checklist", "garage")
 omsi.on("menu_item", function(id)
   if id == "checklist" then open("start") end
   if id == "remisage" then open("end") end
 end)
 
--- Au chargement, le joueur est peut-être déjà dans un bus.
+-- On loading, the player may be in a bus already.
 if omsi.has_vehicle() and omsi.bus.engine_running() then engine_since = omsi.time() - 3600 end

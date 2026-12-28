@@ -1,23 +1,23 @@
--- Diagnostic de mods
+-- Mod checker
 --
--- Vérifie ce que le jeu a chargé et signale ce qui cloche : un bus sans scripts, sans
--- girouettes ou sans billets, un HOF qui ne va pas avec la carte, des termini de l'horaire
--- absents du HOF, une carte sans points de départ ni horaire. Pendant la conduite, il relève
--- aussi les tuiles où les images par seconde chutent, les chocs à l'arrêt (souvent un
--- maillage de collision raté) et les passages hors des voies de circulation.
+-- Checks what the game has loaded and reports what is wrong: a bus without scripts,
+-- destinations or tickets, a HOF that does not go with the map, termini of the timetable
+-- missing from the HOF, a map without start points or timetable. While driving it also notes
+-- the tiles where the frames per second drop, crashes at a standstill (often a bad collision
+-- mesh) and driving outside the traffic lanes.
 --
--- Le rapport s'affiche en jeu (Ctrl+G ou le menu pause) et peut être écrit dans un fichier
--- texte à joindre à un signalement de bug. Rien n'est envoyé nulle part.
+-- The report shows in the game (Ctrl+G or the pause menu) and can be written to a text file
+-- to attach to a bug report. Nothing is sent anywhere.
 
 local fmt, ui = omsi.fmt, omsi.ui
 local PANEL = "diagnostic"
 
 local settings = omsi.plugin.settings({
-  { key = "auto", type = "bool", label = "Analyser en montant dans un bus", default = true },
-  { key = "fps_min", type = "number", label = "Signaler les tuiles sous (images/s)", default = 30, min = 10, max = 120, step = 5 },
-  { key = "hors_voie", type = "bool", label = "Signaler les passages hors des voies", default = true },
-  { key = "alerte", type = "bool", label = "Notification quand un problème est trouvé", default = true },
-}, "Diagnostic de mods")
+  { key = "auto", type = "bool", label = "Check when you get into a bus", default = true },
+  { key = "fps_min", type = "number", label = "Report tiles under (frames per second)", default = 30, min = 10, max = 120, step = 5 },
+  { key = "hors_voie", type = "bool", label = "Report driving outside the lanes", default = true },
+  { key = "alerte", type = "bool", label = "Notify when a problem is found", default = true },
+}, "Mod checker")
 
 omsi.on("setting", function(key, value) settings[key] = value end)
 
@@ -26,16 +26,16 @@ local last_run = nil
 local page = 1
 local PER_PAGE = 7
 
--- Relevés pendant la conduite
+-- Noted while driving
 local tile_fps = {}      -- "x,y" -> { sum, n, file }
-local stand_crashes = {} -- liste de { tile, kj }
-local off_lane = {}      -- "x,y" -> secondes hors voie
+local stand_crashes = {} -- list of { tile, kj }
+local off_lane = {}      -- "x,y" -> seconds outside the lanes
 local off_lane_run = 0
 
 local LEVELS = { error = 1, warn = 2, info = 3, ok = 4 }
 local COLORS = { error = "#FF5F57", warn = "#F4B400", info = "#3D8BFF", ok = "#34B26E" }
 local ICONS = { error = "error", warn = "warning", info = "info", ok = "check_circle" }
-local NAMES = { error = "PROBLÈME", warn = "ATTENTION", info = "INFO", ok = "OK" }
+local NAMES = { error = "PROBLEM", warn = "WARNING", info = "INFO", ok = "OK" }
 
 local function add(level, area, text, hint)
   findings[#findings + 1] = { level = level, area = area, text = text, hint = hint }
@@ -58,38 +58,38 @@ local function tile_files()
   return files
 end
 
--- Les vérifications ----------------------------------------------------------------------
+-- The checks ------------------------------------------------------------------------------
 
 local function check_game()
   local s = omsi.game.settings()
-  add("info", "Jeu", string.format("openOMSI %s sur %s, graphismes « %s », langue %s",
+  add("info", "Game", string.format("openOMSI %s on %s, graphics \"%s\", language %s",
     omsi.game.version(), omsi.game.platform(), tostring(s.graphics), tostring(s.language)))
   local plugins = omsi.plugin.list()
-  add("info", "Plugins", #plugins .. " plugin(s) chargé(s) : " .. table.concat(plugins, ", "))
+  add("info", "Plugins", #plugins .. " plugin(s) loaded: " .. table.concat(plugins, ", "))
 end
 
 local function check_map()
   local info = omsi.map.info()
   if not info then
-    add("error", "Carte", "Aucune carte n'est chargée, ou sa global.cfg n'a pas été lue.")
+    add("error", "Map", "No map is loaded, or its global.cfg was not read.")
     return
   end
-  add("info", "Carte", string.format("%s (%s)", tostring(info.friendly_name or info.name), basename(info.path)))
+  add("info", "Map", string.format("%s (%s)", tostring(info.friendly_name or info.name), basename(info.path)))
 
   local tiles = omsi.map.tiles()
   if #tiles == 0 then
-    add("error", "Carte", "La carte n'a aucune tuile.", "Vérifiez la section [map] de global.cfg.")
+    add("error", "Map", "The map has no tiles.", "Check the [map] section of global.cfg.")
   else
-    add("ok", "Carte", #tiles .. " tuile(s) déclarée(s).")
+    add("ok", "Map", #tiles .. " tile(s) declared.")
   end
 
   if #omsi.map.entrypoints() == 0 then
-    add("warn", "Carte", "Aucun point de départ (entrypoint).", "Le joueur ne peut pas choisir où commencer.")
+    add("warn", "Map", "No start point (entrypoint).", "The player cannot choose where to start.")
   end
 
   local lines = omsi.timetable.lines()
   if #lines == 0 then
-    add("warn", "Horaire", "La carte n'a aucune ligne d'horaire.", "Dossier TTData absent ou vide : pas de service possible.")
+    add("warn", "Timetable", "The map has no timetable lines.", "TTData folder missing or empty: no duty is possible.")
   else
     local driveable, today = 0, 0
     for _, l in ipairs(lines) do
@@ -98,73 +98,73 @@ local function check_map()
         if t.today then today = today + 1 end
       end
     end
-    add("ok", "Horaire", string.format("%d ligne(s), %d jouable(s), %d service(s) aujourd'hui.", #lines, driveable, today))
+    add("ok", "Timetable", string.format("%d line(s), %d playable, %d tour(s) today.", #lines, driveable, today))
     if driveable == 0 then
-      add("warn", "Horaire", "Aucune ligne n'est ouverte au joueur.", "Toutes les lignes sont réservées au trafic IA.")
+      add("warn", "Timetable", "No line is open to the player.", "All lines are for the AI traffic only.")
     end
     if today == 0 then
-      add("warn", "Horaire", "Aucun service ne roule à la date du jeu.", "Changez la date, ou vérifiez les jours des services.")
+      add("warn", "Timetable", "No tour runs on the game's date.", "Change the date, or check the days of the tours.")
     end
   end
 end
 
 local function check_bus()
   if not omsi.has_vehicle() then
-    add("info", "Bus", "Vous n'êtes pas dans un véhicule : les vérifications du bus sont sautées.")
+    add("info", "Bus", "You are not in a vehicle: the checks of the bus are skipped.")
     return
   end
   local file = basename(omsi.bus.file())
   add("info", "Bus", string.format("%s (%s)", tostring(omsi.vehicle()), file))
 
   if not omsi.vehicle_manufacturer() or not omsi.vehicle_model() then
-    add("warn", "Bus", "Le nom du bus est incomplet.", "La section [friendlyname] du fichier .bus manque ou est mal remplie.")
+    add("warn", "Bus", "The bus's name is incomplete.", "The [friendlyname] section of the .bus file is missing or not filled in properly.")
   end
 
   local vars = omsi.vars()
   if #vars == 0 then
-    add("error", "Bus", "Le bus n'a aucune variable de script.", "Ses fichiers .osc ne sont pas chargés : vérifiez [script] dans le .bus.")
+    add("error", "Bus", "The bus has no script variables.", "Its .osc files are not loaded: check [script] in the .bus file.")
   else
-    add("ok", "Bus", #vars .. " variables de script.")
+    add("ok", "Bus", #vars .. " script variables.")
     if omsi.var("Velocity") == nil then
-      add("warn", "Bus", "La variable « Velocity » manque.", "Beaucoup de plugins et d'afficheurs s'en servent.")
+      add("warn", "Bus", "The variable \"Velocity\" is missing.", "Many plugins and displays use it.")
     end
   end
 
   if omsi.bus.engine_running() == nil then
-    add("warn", "Bus", "L'état du moteur est illisible.", "Le script du moteur ne donne pas les variables habituelles.")
+    add("warn", "Bus", "The state of the engine cannot be read.", "The engine script does not give the usual variables.")
   end
   if omsi.bus.door_count() == 0 then
-    add("warn", "Bus", "Aucune porte n'est reliée aux touches.", "Les passagers ne pourront pas monter.")
+    add("warn", "Bus", "No door is linked to the keys.", "Passengers will not be able to get on.")
   end
   local mass = omsi.bus.mass()
   if not mass or mass <= 0 then
-    add("error", "Bus", "La masse du bus est nulle ou inconnue.", "Vérifiez la section [mass] du fichier .bus.")
+    add("error", "Bus", "The bus's mass is zero or unknown.", "Check the [mass] section of the .bus file.")
   end
   if #omsi.bus.wheels() == 0 then
-    add("error", "Bus", "Le bus n'a aucune roue.", "Vérifiez les sections [axis] du fichier .bus.")
+    add("error", "Bus", "The bus has no wheels.", "Check the [axis] sections of the .bus file.")
   end
 
   local dests = omsi.bus.destinations()
   if #dests == 0 then
-    add("warn", "Girouette", "Le bus ne connaît aucune destination.", "Aucun fichier HOF n'est chargé pour ce bus ou cette carte.")
+    add("warn", "Destination sign", "The bus knows no destinations.", "No HOF file is loaded for this bus or this map.")
   else
-    add("ok", "Girouette", #dests .. " destination(s) dans le HOF.")
+    add("ok", "Destination sign", #dests .. " destination(s) in the HOF.")
   end
 
   local tickets = omsi.bus.tickets()
   if #tickets == 0 then
-    add("warn", "Billets", "La carte ne vend aucun billet.", "Il manque un ticketpack (TicketPacks) pour cette carte.")
+    add("warn", "Tickets", "The map sells no tickets.", "A ticket pack (TicketPacks) for this map is missing.")
   else
-    add("ok", "Billets", #tickets .. " billet(s) en vente.")
+    add("ok", "Tickets", #tickets .. " ticket(s) on sale.")
   end
 
   local hof = omsi.hof.get()
   if not hof then
-    add("warn", "HOF", "Aucun fichier HOF chargé.", "Copiez le HOF de la carte dans le dossier du bus, ou choisissez-le au démarrage.")
+    add("warn", "HOF", "No HOF file loaded.", "Copy the map's HOF into the bus's folder, or choose it at the start.")
   else
-    add("ok", "HOF", string.format("%s : %d termini, %d arrêts.", tostring(hof.name or basename(hof.path)), #(hof.termini or {}), #(hof.bus_stops or {})))
+    add("ok", "HOF", string.format("%s: %d termini, %d stops.", tostring(hof.name or basename(hof.path)), #(hof.termini or {}), #(hof.bus_stops or {})))
     if #(hof.termini or {}) == 0 then
-      add("error", "HOF", "Le HOF ne contient aucun terminus.", "Le fichier est vide ou mal formé.")
+      add("error", "HOF", "The HOF has no termini.", "The file is empty or malformed.")
     end
   end
 end
@@ -182,11 +182,11 @@ local function check_duty()
     end
   end
   if #missing > 0 then
-    add("error", "Service", string.format("%d terminus de l'horaire absent(s) du HOF : %s",
+    add("error", "Duty", string.format("%d terminus/termini of the timetable missing from the HOF: %s",
       #missing, table.concat(missing, ", ", 1, math.min(#missing, 6))),
-      "Le HOF du bus n'est pas celui de cette carte, ou il est trop ancien. La girouette et l'IBIS ne suivront pas.")
+      "The bus's HOF is not the one of this map, or it is too old. The sign and the IBIS will not follow.")
   else
-    add("ok", "Service", string.format("Ligne %s / %s : tous les termini sont dans le HOF.", tostring(tour.line), tostring(tour.number)))
+    add("ok", "Duty", string.format("Line %s / %s: all termini are in the HOF.", tostring(tour.line), tostring(tour.number)))
   end
 
   local unplaced = 0
@@ -194,8 +194,8 @@ local function check_duty()
     if s.stops and not s.x then unplaced = unplaced + 1 end
   end
   if unplaced > 0 then
-    add("info", "Service", unplaced .. " arrêt(s) de la course sans position connue.",
-      "Leur tuile n'est peut-être pas encore chargée. S'il en reste loin du départ, l'arrêt manque sur la carte.")
+    add("info", "Duty", unplaced .. " stop(s) of the trip without a known place.",
+      "Their tile may not be loaded yet. If some are still left far from the start, the stop is missing on the map.")
   end
 end
 
@@ -211,17 +211,17 @@ local function check_driving()
   table.sort(slow, function(a, b) return a.avg < b.avg end)
   for i = 1, math.min(#slow, 5) do
     local s = slow[i]
-    add("warn", "Performance", string.format("Tuile %s : %.0f images/s en moyenne (%s)", s.key, s.avg, tostring(s.file or "?")),
-      "Trop d'objets, de textures lourdes ou d'arbres sur cette tuile.")
+    add("warn", "Performance", string.format("Tile %s: %.0f fps on average (%s)", s.key, s.avg, tostring(s.file or "?")),
+      "Too many objects, heavy textures or trees on this tile.")
   end
   if count(tile_fps) > 0 and #slow == 0 then
-    add("ok", "Performance", string.format("Aucune tuile sous %d images/s sur %d tuile(s) parcourue(s).", settings.fps_min, count(tile_fps)))
+    add("ok", "Performance", string.format("No tile under %d fps on the %d tile(s) driven.", settings.fps_min, count(tile_fps)))
   end
 
   for i = 1, math.min(#stand_crashes, 5) do
     local c = stand_crashes[i]
-    add("warn", "Collision", string.format("Choc presque à l'arrêt (%.0f kJ) sur la tuile %s (%s)", c.kj, c.tile, tostring(files[c.tile] or "?")),
-      "Souvent un maillage de collision d'objet ou de bus mal placé.")
+    add("warn", "Collision", string.format("Crash almost at a standstill (%.0f kJ) on tile %s (%s)", c.kj, c.tile, tostring(files[c.tile] or "?")),
+      "Often a collision mesh of an object or a bus in the wrong place.")
   end
 
   if settings.hors_voie then
@@ -232,9 +232,9 @@ local function check_driving()
     table.sort(list, function(a, b) return a.secs > b.secs end)
     for i = 1, math.min(#list, 3) do
       local o = list[i]
-      add("info", "Voies", string.format("%s hors des voies de circulation sur la tuile %s (%s)",
+      add("info", "Lanes", string.format("%s outside the traffic lanes on tile %s (%s)",
         fmt.duration(o.secs), o.key, tostring(files[o.key] or "?")),
-        "Si vous rouliez sur une route, une spline n'a sans doute pas de voie : l'IA et les limites n'y marchent pas.")
+        "If you were on a road, a spline probably has no lane: AI traffic and speed limits do not work there.")
     end
   end
 end
@@ -244,7 +244,7 @@ local function run()
   local t0 = omsi.util.ms()
   for _, step in ipairs({ check_game, check_map, check_bus, check_duty, check_driving }) do
     local ok, err = pcall(step)
-    if not ok then add("warn", "Diagnostic", "Une vérification a échoué : " .. tostring(err)) end
+    if not ok then add("warn", "Checker", "A check failed: " .. tostring(err)) end
   end
   table.sort(findings, function(a, b)
     if LEVELS[a.level] ~= LEVELS[b.level] then return LEVELS[a.level] < LEVELS[b.level] end
@@ -260,34 +260,34 @@ local function totals()
   return n
 end
 
--- Le rapport -----------------------------------------------------------------------------
+-- The report ------------------------------------------------------------------------------
 
 local function write_report()
   if not last_run then run() end
   local d = last_run.date
-  local name = string.format("rapport-%04d%02d%02d-%02d%02d%02d.txt", d.year, d.month, d.day, d.hour, d.minute, d.second)
+  local name = string.format("report-%04d%02d%02d-%02d%02d%02d.txt", d.year, d.month, d.day, d.hour, d.minute, d.second)
   local n = totals()
   local out = {
-    "Rapport de diagnostic openOMSI",
-    string.format("Date : %04d-%02d-%02d %02d:%02d UTC", d.year, d.month, d.day, d.hour, d.minute),
-    string.format("Résultat : %d problème(s), %d avertissement(s), %d info(s), %d point(s) OK", n.error, n.warn, n.info, n.ok),
+    "openOMSI mod check report",
+    string.format("Date: %04d-%02d-%02d %02d:%02d UTC", d.year, d.month, d.day, d.hour, d.minute),
+    string.format("Result: %d problem(s), %d warning(s), %d info, %d OK", n.error, n.warn, n.info, n.ok),
     "",
   }
   for _, f in ipairs(findings) do
-    out[#out + 1] = string.format("[%s] %s : %s", NAMES[f.level], f.area, f.text)
+    out[#out + 1] = string.format("[%s] %s: %s", NAMES[f.level], f.area, f.text)
     if f.hint then out[#out + 1] = "    -> " .. f.hint end
   end
   local ok, why = omsi.files.write(name, table.concat(out, "\n") .. "\n")
   if ok then
     omsi.files.write(name:gsub("%.txt$", ".json"), omsi.json.encode({ findings = findings, totals = n }, true))
-    ui.toast(omsi.files.dir() .. "/" .. name, { title = "Rapport écrit", icon = "description", seconds = 10 })
-    omsi.log("Rapport de diagnostic : " .. name)
+    ui.toast(omsi.files.dir() .. "/" .. name, { title = "Report written", icon = "description", seconds = 10 })
+    omsi.log("Mod check report: " .. name)
   else
-    ui.toast("Écriture impossible : " .. tostring(why), { title = "Rapport", icon = "error", color = "#FF5F57" })
+    ui.toast("Cannot write: " .. tostring(why), { title = "Report", icon = "error", color = "#FF5F57" })
   end
 end
 
--- Le panneau -----------------------------------------------------------------------------
+-- The panel -------------------------------------------------------------------------------
 
 local function show_panel()
   if omsi.data.panel_visible ~= true then
@@ -300,13 +300,13 @@ local function show_panel()
   local children = {
     { type = "row", children = {
       { type = "icon", name = "build", color = "#3D8BFF" },
-      { type = "text", text = "Diagnostic de mods", size = 16, weight = "bold", grow = true },
-      { type = "badge", text = n.error .. " problème(s)", color = n.error > 0 and "#C62828" or "#2E7D32" },
-      { type = "badge", text = n.warn .. " attention", color = n.warn > 0 and "#B26A00" or "#5F6368" },
+      { type = "text", text = "Mod checker", size = 16, weight = "bold", grow = true },
+      { type = "badge", text = n.error .. " problem(s)", color = n.error > 0 and "#C62828" or "#2E7D32" },
+      { type = "badge", text = n.warn .. " warning(s)", color = n.warn > 0 and "#B26A00" or "#5F6368" },
     } },
   }
   if #findings == 0 then
-    children[#children + 1] = { type = "text", text = "Lancez une analyse.", color = "#9AA0A6" }
+    children[#children + 1] = { type = "text", text = "Run a check.", color = "#9AA0A6" }
   end
   for i = (page - 1) * PER_PAGE + 1, math.min(#findings, page * PER_PAGE) do
     local f = findings[i]
@@ -328,13 +328,13 @@ local function show_panel()
     } }
   end
   children[#children + 1] = { type = "row", children = {
-    { type = "button", id = "run", text = "Analyser", icon = "refresh", grow = true },
-    { type = "button", id = "report", text = "Écrire le rapport", icon = "description", grow = true },
+    { type = "button", id = "run", text = "Check", icon = "refresh", grow = true },
+    { type = "button", id = "report", text = "Write the report", icon = "description", grow = true },
     { type = "button", id = "close", icon = "close", text = "" },
   } }
   if last_run then
     children[#children + 1] = { type = "text", size = 11, color = "#7A7F85",
-      text = string.format("Analyse à %s (heure du jeu), %d ms", last_run.clock and fmt.clock(last_run.clock) or "?", math.floor(last_run.ms)) }
+      text = string.format("Checked at %s (game time), %d ms", last_run.clock and fmt.clock(last_run.clock) or "?", math.floor(last_run.ms)) }
   end
   ui.set(PANEL, { anchor = "top_right", x = 16, y = 120, width = 420, accent = "#3D8BFF", draggable = true, children = children })
 end
@@ -352,14 +352,14 @@ local function auto_run()
   run()
   local n = totals()
   if settings.alerte and n.error + n.warn > 0 then
-    ui.toast(string.format("%d problème(s) et %d avertissement(s). Ctrl+G pour les voir.", n.error, n.warn),
-      { title = "Diagnostic de mods", icon = n.error > 0 and "error" or "warning",
+    ui.toast(string.format("%d problem(s) and %d warning(s). They are in the pause menu, or press Ctrl+G.", n.error, n.warn),
+      { title = "Mod checker", icon = n.error > 0 and "error" or "warning",
         color = n.error > 0 and "#FF5F57" or "#F4B400", seconds = 8 })
   end
   show_panel()
 end
 
--- Relevés pendant la conduite --------------------------------------------------------------
+-- Noted while driving ---------------------------------------------------------------------
 
 omsi.every(1, function()
   if not omsi.has_vehicle() or omsi.world.paused() then return end
@@ -407,7 +407,7 @@ omsi.on("ui_click", function(panel, element)
 end)
 
 omsi.input.hotkey("Ctrl+KeyG", function() set_visible(omsi.data.panel_visible ~= true) end)
-ui.set_menu_item("diagnostic", "Diagnostic de mods", "build")
+ui.set_menu_item("diagnostic", "Mod checker", "build")
 omsi.on("menu_item", function(id)
   if id == "diagnostic" then set_visible(true) end
 end)

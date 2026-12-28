@@ -1,8 +1,8 @@
 {
   "id": "prise-de-service",
-  "name": "Prise de service réaliste",
+  "name": "Realistic start of duty",
   "author": "AlexLiveFrr",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A depot checklist before you leave (brake, electrics, engine, air pressure, lights, indicator and horn test, destination, doors) and a parking checklist at the end of the duty.",
   "license": "MIT",
   "tags": ["driving", "realism", "checklist"],
