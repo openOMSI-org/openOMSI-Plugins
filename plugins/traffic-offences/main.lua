@@ -24,7 +24,9 @@ local function set_up()
   local schema = {
     { key = "tolerance", type = "number", label = tr.tolerance, default = 5, min = 0, max = 30, step = 1 },
     { key = "only_on_duty", type = "bool", label = tr.only_on_duty, default = false },
+    { key = "pause", type = "number", label = tr.pause, default = 10, min = 0, max = 60, step = 1 },
     { key = "flash", type = "bool", label = tr.flash, default = true },
+    { key = "flash_strength", type = "number", label = tr.flash_strength, default = 30, min = 5, max = 100, step = 5 },
   }
   for _, k in ipairs(KINDS) do
     schema[#schema + 1] = { key = k.key, type = "bool", label = tr[k.key], default = true }
@@ -127,7 +129,7 @@ local function camera_flash()
   local function draw()
     omsi.ui.set("flash", {
       anchor = "top_left", x = 0, y = 0, width = width, padding = 0, gap = 0, radius = 0,
-      background = ("#FFFFFF%02X"):format(math.floor(light * 240)), children = rows,
+      background = ("#FFFFFF%02X"):format(math.floor(light * 255 * settings.flash_strength / 100)), children = rows,
     })
   end
   draw()
@@ -140,8 +142,11 @@ local function camera_flash()
   end)
 end
 
+local clock, fined = 0, {}    -- seconds, and when each kind was last fined
 local function offence(kind, sign, card)
   if not settings[kind.key] or (settings.only_on_duty and not omsi.duty.active()) then return end
+  if fined[kind.key] and clock - fined[kind.key] < settings.pause * 60 then return end
+  fined[kind.key] = clock
   card.sign, card.title, card.fine = sign, tr[kind.key], card.fine or kind.fine
   for _, list in ipairs({ record, trip }) do
     local r = list[kind.key] or { count = 0, fines = 0 }
@@ -160,12 +165,12 @@ local odometer, last         -- metres driven, and where the bus was
 local halted                 -- the odometer where it last stood still
 local lit                    -- the same where each indicator was last on
 local over, limit, limit_at, caught
-local stop, way, dark
+local stop, before, way, dark  -- before: the lane of the last step
 
 local function reset()
   odometer, last, halted, lit = 0, nil, nil, {}
   over, limit, limit_at, caught = 0, nil, 0, nil
-  stop, way, dark = nil, nil, 0
+  stop, before, way, dark = nil, nil, nil, 0
 end
 reset()
 
@@ -197,8 +202,16 @@ end
 -- The bus's position is its middle: it stands at the line some metres before the lane begins.
 local function stop_sign(lane)
   local signed = lane and lane.stop_sign and not lane.traffic_light
-  if signed and lane.s < 8 and not stop then stop = { at = odometer } end
+  local from = before
+  before = lane
+  -- (a bus that takes a bend wide gets onto the middle of the opposite side's path, not its start)
+  local from_line = signed and (lane.s < 3 or lane.s < 8 and from and from.lane_length - from.s < 3)
+  if from_line and not stop then stop = { at = odometer } end
   if not stop then return end
+  if not stop.judged and lane and not signed and from and from.stop_sign and from.lane_length - from.s > 3 then
+    stop = nil
+    return
+  end
   if not stop.judged and odometer - stop.at >= 8 then
     stop.judged = true
     if not halted or halted < stop.at - 20 then offence(STOP_SIGN, "stop_sign", { text = tr.stop_sign_text }) end
@@ -240,6 +253,7 @@ end
 
 local STEP = 0.1
 omsi.every(STEP, function()
+  clock = clock + STEP
   local x, y, _, heading = omsi.position()
   local velocity = omsi.var("Velocity") or 0
   if not x or velocity < -1 or omsi.bus.track() then return reset() end
@@ -264,7 +278,7 @@ end)
 omsi.on("vehicle", reset)
 
 omsi.on("duty_start", function()
-  record, trip, total = {}, {}, 0
+  record, trip, total, fined = {}, {}, 0, {}
   if open then show_record() end
 end)
 omsi.on("trip_done", function()

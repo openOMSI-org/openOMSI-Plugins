@@ -167,7 +167,7 @@
       "id": "traffic-offences",
       "name": "Traffic offences",
       "author": "Thibaut, openOMSI Team",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "description": "Fines you for speeding, red lights, stop signs you roll over, turns without the indicator and driving at night without headlights. Each rule can be switched off; the pause menu shows your record.",
       "license": "MIT",
       "tags": [
@@ -177,7 +177,7 @@
       "min_game": "0.3.67",
       "picture": "cover.jpg",
       "official": true,
-      "bytes": 471337,
+      "bytes": 472571,
       "files": [
         {
           "path": "cover.jpg",
@@ -186,8 +186,8 @@
         },
         {
           "path": "main.lua",
-          "size": 10960,
-          "sha256": "6b07ed07d306f44766ac35ad26d92b958e1f5b037594be5009265ca8b53484a3"
+          "size": 11866,
+          "sha256": "f3a0b9456af0cc67bb09c400f61f2eb67ebd6676f069fa236ccd9042f4c389ff"
         },
         {
           "path": "signs/headlights.png",
@@ -346,8 +346,8 @@
         },
         {
           "path": "texts.lua",
-          "size": 2092,
-          "sha256": "d59c126f2d9ffcac997d848f7086c895f49b3374b9774b5b9d836e268046aac0"
+          "size": 2420,
+          "sha256": "d9a86a2143a57464f9ed41129fdb4833954237153da7c0e428766d7de1f1bb45"
         }
       ]
     }

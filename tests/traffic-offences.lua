@@ -53,8 +53,9 @@ local function drive(metres, speed, lane)
     tick()
   end
 end
-local function road(limit) return { speed_limit = limit or 50, junction = false } end
-local function path(t) t.speed_limit, t.junction = 25, true return t end
+local function road(limit) return { speed_limit = limit or 50, junction = false, lane_length = 1000 } end
+local function path(t) t.speed_limit, t.junction, t.lane_length = 25, true, t.lane_length or 20 return t end
+local function wait(minutes) game.speed = 0 for _ = 1, minutes * 600 do tick() end end
 local function stand() game.speed = 0 tick() end
 -- Lets the cards and the flash run their time, one card after the other.
 local function pass()
@@ -81,7 +82,11 @@ end
 
 start() drive(500, 54, road()) expect("inside the tolerance")
 start() drive(500, 70, road()) expect("too fast", "Speeding")
-start() drive(1500, 70, road()) expect("still too fast a kilometre on", "Speeding", "Speeding")
+start() drive(9000, 70, road()) expect("still too fast, within ten minutes", "Speeding")
+start() drive(13000, 70, road()) expect("still too fast after ten minutes", "Speeding", "Speeding")
+start() handlers.setting("pause", 0) drive(1500, 70, road()) expect("no pause: again a kilometre on", "Speeding", "Speeding")
+start() handlers.red_light(30) drive(500, 70, road()) expect("another kind has its own pause", "Red light", "Speeding")
+start() handlers.red_light(30) handlers.duty_start() handlers.red_light(30) expect("a new duty", "Red light", "Red light")
 start() drive(200, 50, road()) drive(60, 50, road(30)) drive(200, 30, road(30)) expect("braking for a lower limit")
 start() drive(200, 50, road()) drive(200, 50, road(30)) expect("not braking for it", "Speeding")
 start() drive(100, 45, path({})) expect("a junction's limit is no sign")
@@ -90,7 +95,16 @@ start() drive(50, 30, road()) drive(20, 20, path({ stop_sign = true })) expect("
 start() drive(50, 30, road()) stand() drive(6, 10, road()) drive(20, 20, path({ stop_sign = true })) expect("halts at it")
 start() drive(50, 30, road()) stand() drive(40, 30, road()) drive(20, 20, path({ stop_sign = true })) expect("halts too early", "Stop sign")
 start() drive(20, 20, path({ stop_sign = true, traffic_light = true })) expect("a light goes before the sign")
-start() for _ = 1, 2 do drive(20, 20, path({ stop_sign = true })) drive(50, 30, road()) end expect("two signs", "Stop sign", "Stop sign")
+start() for _ = 1, 2 do drive(20, 20, path({ stop_sign = true })) drive(50, 30, road()) wait(10) drive(50, 30, road()) end expect("two signs", "Stop sign", "Stop sign")
+
+local function on(lane, from, to)
+  game.speed = 20
+  for s = from, to, 0.5 do lane.s, game.x, game.lane = s, game.x + 0.5, lane tick() end
+end
+start() on(road(), 900, 950) on(path({}), 0, 9) on(path({ stop_sign = true }), 4, 15) on(road(), 0, 30) expect("wide, over the middle of a path with a stop sign")
+start() on(path({}), 0, 9) on(path({ stop_sign = true }), 2, 6) on(path({}), 12, 20) on(road(), 0, 30) expect("wide, only touching its start")
+start() on(road(), 900, 999) on(path({ stop_sign = true }), 5, 20) expect("the road reaches past the line", "Stop sign")
+start() on(road(), 900, 999) on(path({ stop_sign = true, lane_length = 6 }), 0, 6) on(road(), 0, 30) expect("a short path", "Stop sign")
 
 local function turn(side, to, blinker)
   start()
@@ -114,11 +128,12 @@ start() game.sun, game.vars = -10, {} drive(200, 40, road()) expect("a bus witho
 
 start() handlers.red_light(30) expect("red light", "Red light")
 start() drive(100, 40, road()) game.x = game.x + 500 drive(20, 20, road()) expect("moved by the game")
-start() handlers.red_light(30) assert(panels.flash.background == "#FFFFFFF0", "a camera flashes") expect("and goes out", "Red light")
+start() handlers.red_light(30) assert(panels.flash.background == "#FFFFFF4C", "a camera flashes") expect("and goes out", "Red light")
+start() handlers.setting("flash_strength", 100) handlers.red_light(30) assert(panels.flash.background == "#FFFFFFFF", "full strength")
 turn("left", 290) assert(not panels.flash, "no camera for the indicator")
 start() drive(500, 57, road(47)) assert(panels.sign.children[1].src == "signs/limit.png", "a limit without a sign of its own")
 start() handlers.menu_item("record") handlers.red_light(30) assert(panels.record, "the record is open")
-start() handlers.red_light(30) handlers.red_light(30) drive(500, 70, road()) handlers.trip_done()
+start() handlers.red_light(30) wait(10) handlers.red_light(30) drive(500, 70, road()) handlers.trip_done()
 assert(table.concat(panels.summary, ", ") == "Offences in all: 3: 405 €, Speeding × 1: 135 €, Red light × 2: 270 €")
 handlers.trip_done() assert(table.concat(panels.summary, ", ") == "No offence: 0 €", "the next trip starts from nothing")
 handlers.menu_item("record") assert(panels.record, "the record of the duty stays")

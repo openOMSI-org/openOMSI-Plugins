@@ -2,7 +2,9 @@ local TEXTS = {
   en = {
     title = "Traffic offences", total = "Fines", in_all = "Offences in all: %d", none = "No offence",
     tolerance = "Speed tolerance (km/h)", only_on_duty = "Only while on a duty",
+    pause = "Minutes between two fines of the same kind",
     flash = "Camera flash when caught speeding or at a red light",
+    flash_strength = "Brightness of the flash (%)",
     speeding = "Speeding",
     red_light = "Red light", red_light_text = "You drove past a red light",
     stop_sign = "Stop sign", stop_sign_text = "You did not come to a halt",
@@ -13,7 +15,9 @@ local TEXTS = {
   fr = {
     title = "Infractions routières", total = "Amendes", in_all = "Infractions au total : %d", none = "Aucune infraction",
     tolerance = "Tolérance de vitesse (km/h)", only_on_duty = "Seulement pendant un service",
+    pause = "Minutes entre deux amendes du même type",
     flash = "Flash du radar (vitesse et feu rouge)",
+    flash_strength = "Intensité du flash (%)",
     speeding = "Excès de vitesse",
     red_light = "Feu rouge grillé", red_light_text = "Vous êtes passé au rouge",
     stop_sign = "Stop non marqué", stop_sign_text = "Vous n'avez pas marqué l'arrêt",
@@ -24,7 +28,9 @@ local TEXTS = {
   de = {
     title = "Verkehrsverstöße", total = "Bußgelder", in_all = "Verstöße insgesamt: %d", none = "Kein Verstoß",
     tolerance = "Geschwindigkeitstoleranz (km/h)", only_on_duty = "Nur während eines Dienstes",
+    pause = "Minuten zwischen zwei Bußgeldern derselben Art",
     flash = "Blitzer (Geschwindigkeit und rote Ampel)",
+    flash_strength = "Helligkeit des Blitzes (%)",
     speeding = "Zu schnell",
     red_light = "Rote Ampel", red_light_text = "Du bist bei Rot gefahren",
     stop_sign = "Stoppschild", stop_sign_text = "Du hast nicht angehalten",
