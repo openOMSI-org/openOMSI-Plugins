@@ -2,7 +2,7 @@
   "id": "traffic-offences",
   "name": "Traffic offences",
   "author": "Thibaut, openOMSI Team",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Fines you for speeding, red lights, stop signs you roll over, turns without the indicator and driving at night without headlights. Each rule can be switched off; the pause menu shows your record.",
   "license": "MIT",
   "picture": "cover.jpg",
