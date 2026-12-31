@@ -93,7 +93,7 @@
       "id": "reversing-camera",
       "name": "Reversing camera",
       "author": "Thibaut, openOMSI Team",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "description": "A camera screen over the windscreen of any bus, with guide lines, parking sensors and their beeps. It comes on in reverse; the button on the screen switches it off.",
       "license": "MIT",
       "tags": [
@@ -103,7 +103,7 @@
       "min_game": "0.3.67",
       "picture": "cover.jpg",
       "official": true,
-      "bytes": 221261,
+      "bytes": 137609,
       "files": [
         {
           "path": "beep.wav",
@@ -117,18 +117,13 @@
         },
         {
           "path": "main.lua",
-          "size": 15094,
-          "sha256": "94503b7b0ff961b9c062e186a73b4566e1a23d534ff0ebaf6b225ae2854ab670"
+          "size": 14419,
+          "sha256": "df9eb53c8356f7f1edd4d2e7eded3cdfa5106c41baf907702536bb1572ebd8d4"
         },
         {
           "path": "place.lua",
-          "size": 5117,
-          "sha256": "603754d645498999a1b8b3130d3f0248051959f9c224fcf469ab25ae4f20e472"
-        },
-        {
-          "path": "reversing.wav",
-          "size": 84716,
-          "sha256": "ab4fb80e92197f83473a9a10957a336877501ef68c2be2b89f7edf4b312efe4e"
+          "size": 6856,
+          "sha256": "a4ff27a9452b711dd4eb9640110895bafa6c4a2a7c7115bb784bd6484ef186c6"
         },
         {
           "path": "shape.lua",

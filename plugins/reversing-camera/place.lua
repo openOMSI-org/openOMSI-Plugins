@@ -1,5 +1,5 @@
 -- Where the monitor hangs: over the windscreen towards the middle of the bus, where it hides
--- neither the road nor a switch or a mirror, and near something to fix its arm to.
+-- neither the road nor a switch, a mirror, a timetable or a screen, and near something to fix its arm to.
 local shape = require("shape")
 local P = {}
 
@@ -65,6 +65,19 @@ function P.hold(at, eye)
 end
 
 local STEP = 3
+local TO_READ = {
+  "schedule", "fahrplan", "linienliste", "timetable", "horaire", "rozklad", "display", "screen", "ecran",
+  "monitor", "ibis", "tft", "ticket", "printer", "drucker",
+}
+
+-- (by the file's name: a timetable is often hidden until a duty starts, and no ray meets it then)
+function P.to_read(file)
+  local name = file:lower():match("[^/\\]*$"):gsub("windscreen", "")
+  for _, word in ipairs(TO_READ) do
+    if name:find(word, 1, true) then return true end
+  end
+  return false
+end
 local SIDE, UP = { -5, 20 }, { 2, 15 }
 
 local function turned(side, up, eye)
@@ -73,8 +86,34 @@ local function turned(side, up, eye)
   return { math.sin(s) * math.cos(u), math.cos(s) * math.cos(u), math.sin(u) }
 end
 
+-- the directions, in steps, that a mesh takes up for the eye
+local function covers(eye, index, mark)
+  local m = omsi.bus.mesh_get(index)
+  local s1, s2, u1, u2
+  local p = m and m.positions or {}
+  for i = 1, #p, 3 do
+    local d = sub({ p[i], p[i + 1], p[i + 2] }, eye)
+    if d[2] > 0 and dot(d, d) < 1.9 ^ 2 then
+      local side = math.deg(math.atan(d[1], d[2])) / STEP
+      local up = math.deg(math.asin(d[3] / math.sqrt(dot(d, d)))) / STEP
+      if eye[1] > 0.05 then side = -side end
+      s1, s2 = math.min(s1 or side, side), math.max(s2 or side, side)
+      u1, u2 = math.min(u1 or up, up), math.max(u2 or up, up)
+    end
+  end
+  if not s1 then return end
+  for up = math.max(UP[1], math.floor(u1)), math.min(UP[2], math.ceil(u2)) do
+    for side = math.max(SIDE[1], math.floor(s1)), math.min(SIDE[2], math.ceil(s2)) do mark[up][side] = true end
+  end
+end
+
 function P.find(eye)
-  local seen = {}
+  local seen, reads = {}, {}
+  for up = UP[1], UP[2] do reads[up] = {} end
+  for _, index in ipairs(P.reads) do
+    covers(eye, index, reads)
+    if os.clock() > P.stop then coroutine.yield() end
+  end
   for up = UP[1], UP[2] do
     seen[up] = {}
     for side = SIDE[1], SIDE[2] do
@@ -95,7 +134,8 @@ function P.find(eye)
             n = n + 1
             if not hit then cost = cost + 2.5
             elseif hit[1] < far + 0.05 then free = false
-            elseif hit[2] then cost = cost + 3 end
+            elseif hit[2] then cost = cost + 10 end
+            if reads[u][s] then cost = cost + 30 end
             if hit and not over[hit[3]] then over[hit[3]], parts = true, parts + 1 end
           end
         end
@@ -122,8 +162,12 @@ end
 
 -- Runs in a coroutine, a little every frame: `done(at, foot, out)`, or nothing without a cab.
 function P.search(eye, moved, done)
-  P.needed, P.rays = {}, 0
-  for _, m in ipairs(omsi.bus.meshes()) do P.needed[m.index] = m.clickable or m.mirror end
+  P.needed, P.reads, P.rays = {}, {}, 0
+  for _, m in ipairs(omsi.bus.meshes()) do
+    local read = P.to_read(m.file)
+    P.needed[m.index] = m.clickable or m.mirror or read
+    if read then P.reads[#P.reads + 1] = m.index end
+  end
   return coroutine.create(function()
     local at = P.find(eye)
     local side = eye[1] > 0.05 and -1 or 1
