@@ -2,11 +2,44 @@
   "version": 1,
   "plugins": [
     {
+      "id": "coach-stalium",
+      "name": "Coach de conduite Stalium",
+      "author": "AlexLiveFrr",
+      "version": "1.2.0",
+      "description": "Live driving rating and smoothness gauge, advice before stops and red lights, warnings for harsh driving, a goal for each trip, medals, and your progress over time. Nothing is sent anywhere. In French.",
+      "license": "MIT",
+      "tags": [
+        "driving",
+        "statistics",
+        "duty"
+      ],
+      "min_game": "0.3.38",
+      "picture": "cover.jpg",
+      "bytes": 110798,
+      "files": [
+        {
+          "path": "bip.wav",
+          "size": 12866,
+          "sha256": "06b878d723c3e550355de3dc0f0fb0cd56726120e933fdeb4560a656a5de0f07"
+        },
+        {
+          "path": "cover.jpg",
+          "size": 67435,
+          "sha256": "7e4ee8560b7ad54b2725bec48fa4e3fdceeff349b79203542dd25ad8d2b2cd04"
+        },
+        {
+          "path": "main.lua",
+          "size": 30497,
+          "sha256": "0cc8c44f9d014554b5dffeec3192e95903682ac2b6ed183c39138c024e73926a"
+        }
+      ]
+    },
+    {
       "id": "controle-billets",
       "name": "Contrôle des titres de transport",
       "author": "AlexLiveFrr",
-      "version": "1.0.0",
-      "description": "Some passengers board without a ticket. Check them at a stop, collect fines, keep the cash desk and get a report at the end of the duty.",
+      "version": "1.2.1",
+      "description": "Some passengers board without a ticket, more often at night or on some lines. Check them at a stop, choose between a fine and a warning, keep the cash desk and follow your totals from duty to duty. In French.",
       "license": "MIT",
       "tags": [
         "tickets",
@@ -14,12 +47,18 @@
         "career"
       ],
       "min_game": "0.3.38",
-      "bytes": 13026,
+      "picture": "cover.jpg",
+      "bytes": 94713,
       "files": [
         {
+          "path": "cover.jpg",
+          "size": 73525,
+          "sha256": "26f5bfb2e983c8d7f7c1d2518fae098034a2ed9ea5b774ce4937d6def7e03849"
+        },
+        {
           "path": "main.lua",
-          "size": 13026,
-          "sha256": "6c8c060ae99bec5c52bb77ef3531575682fca37c7d0b8e5203a65609c215e424"
+          "size": 21188,
+          "sha256": "0dec900ac3a1a5e3e99964c238f79b68f51f88b51786adbefe94a6d72960ae5d"
         }
       ]
     },
@@ -27,8 +66,8 @@
       "id": "diagnostic-mods",
       "name": "Diagnostic de mods",
       "author": "AlexLiveFrr",
-      "version": "1.0.0",
-      "description": "Checks the loaded map, bus, HOF, tickets and timetable for common mod problems, notes slow tiles, crashes at a standstill and roads without lanes, and writes a report file for bug reports. Nothing is sent anywhere.",
+      "version": "1.2.0",
+      "description": "Checks the loaded map, bus, HOF, tickets and every tour of the timetable for common mod problems, shows what was fixed since the last check, notes slow tiles and crashes at a standstill, and writes a report file. Nothing is sent anywhere. In French.",
       "license": "MIT",
       "tags": [
         "tools",
@@ -36,12 +75,18 @@
         "debug"
       ],
       "min_game": "0.3.40",
-      "bytes": 16925,
+      "picture": "cover.jpg",
+      "bytes": 97803,
       "files": [
         {
+          "path": "cover.jpg",
+          "size": 71201,
+          "sha256": "f3f8ef92eb616f2ee309547f002190680f9b031a410d488766d40fa66688cff5"
+        },
+        {
           "path": "main.lua",
-          "size": 16925,
-          "sha256": "9c28bf6acbc90fb2ff1cdff36a2902ed97144291eaeee8045b5d1abe9581a0b3"
+          "size": 26602,
+          "sha256": "6e7f97b1b66e27838325f064078df0b392137b5790c83a3e2c6657e8d127fc38"
         }
       ]
     },
@@ -49,8 +94,8 @@
       "id": "enregistreur-trajets",
       "name": "Enregistreur de trajets",
       "author": "AlexLiveFrr",
-      "version": "1.0.0",
-      "description": "Records every trip (route, speed, delay, stops, crashes) to JSON and a text summary you can share, keeps best times, and draws a recorded trip on the road as a speed-coloured trace. Files stay on your computer.",
+      "version": "1.2.0",
+      "description": "Records every trip (route, speed, delay, stops, crashes), shows the live gap to your best time, compares two trips, draws a trip on the road as a speed-coloured trace and exports the list for a spreadsheet. Files stay on your computer. In French.",
       "license": "MIT",
       "tags": [
         "recording",
@@ -58,12 +103,53 @@
         "duty"
       ],
       "min_game": "0.3.36",
-      "bytes": 19073,
+      "picture": "cover.jpg",
+      "bytes": 91677,
       "files": [
         {
+          "path": "cover.jpg",
+          "size": 62322,
+          "sha256": "8a2adb8841d59b8587acc72cc4f26066a8da9110bf1676daf958b219fc1e16d0"
+        },
+        {
           "path": "main.lua",
-          "size": 19073,
-          "sha256": "4c9b13ea42a12e9fc5b021bb0e4c811d717f63f01757d4ee39e8d4ce540c8ba3"
+          "size": 29355,
+          "sha256": "e70610c4e7a4389b53a1c72fa72a6d502144ac08324b4eb662699ab6a4991374"
+        }
+      ]
+    },
+    {
+      "id": "ordinateur-de-bord",
+      "name": "Ordinateur de bord",
+      "author": "AlexLiveFrr",
+      "version": "1.6.0",
+      "description": "The bus's on-board computer: speed limiter, the game's cruise control, fuel, consumption, range and refuels, eco-driving score, an odometer for each bus with service interval. Keys and wheel buttons of your choice. Nothing is sent anywhere. In French.",
+      "license": "MIT",
+      "tags": [
+        "driving",
+        "realism",
+        "fuel",
+        "odometer",
+        "cruise-control"
+      ],
+      "min_game": "0.3.38",
+      "picture": "cover.jpg",
+      "bytes": 133988,
+      "files": [
+        {
+          "path": "bip.wav",
+          "size": 12388,
+          "sha256": "962f569baee67af40738a525d76f9104f182b9d9b5dc2c3b5cc28ac83af267b5"
+        },
+        {
+          "path": "cover.jpg",
+          "size": 69538,
+          "sha256": "7487f023a4363edc0092a83ebd069412cb44c748197fb4e509a7385bb7301dd0"
+        },
+        {
+          "path": "main.lua",
+          "size": 52062,
+          "sha256": "eaa8799aa3cd22b1539e4293954fd3568e292635e4ff259340cbcb1335e1417b"
         }
       ]
     },
@@ -71,8 +157,8 @@
       "id": "prise-de-service",
       "name": "Prise de service réaliste",
       "author": "AlexLiveFrr",
-      "version": "1.0.0",
-      "description": "A depot checklist before you leave (brake, electrics, engine, air pressure, lights, indicator and horn test, destination, doors) and a parking checklist at the end of the duty.",
+      "version": "1.2.1",
+      "description": "A depot checklist before you leave (brake, electrics, engine, air pressure, fuel, lights, indicator and horn test, destination, doors) with the time left before departure, a parking checklist at the end of the duty, and your best times. In French.",
       "license": "MIT",
       "tags": [
         "driving",
@@ -80,12 +166,18 @@
         "checklist"
       ],
       "min_game": "0.3.38",
-      "bytes": 12227,
+      "picture": "cover.jpg",
+      "bytes": 89675,
       "files": [
         {
+          "path": "cover.jpg",
+          "size": 71804,
+          "sha256": "4984f9b037f3dc806fca3859cbc2edd568e6f358a114b0eaa689ec95808b91f6"
+        },
+        {
           "path": "main.lua",
-          "size": 12227,
-          "sha256": "4681d7ef088699e40b354124b375db07d5ca0eb0270d7298bd133d67e08a0558"
+          "size": 17871,
+          "sha256": "4c25bc116a4a32c23530abf95f969e3506af4353db0c88b0f241c69313bfa5fe"
         }
       ]
     },

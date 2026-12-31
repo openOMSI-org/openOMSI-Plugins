@@ -1,0 +1,17 @@
+{
+  "id": "ordinateur-de-bord",
+  "name": "Ordinateur de bord",
+  "author": "AlexLiveFrr",
+  "version": "1.6.0",
+  "description": "The bus's on-board computer: speed limiter, the game's cruise control, fuel, consumption, range and refuels, eco-driving score, an odometer for each bus with service interval. Keys and wheel buttons of your choice. Nothing is sent anywhere. In French.",
+  "license": "MIT",
+  "picture": "cover.jpg",
+  "tags": [
+    "driving",
+    "realism",
+    "fuel",
+    "odometer",
+    "cruise-control"
+  ],
+  "min_game": "0.3.38"
+}

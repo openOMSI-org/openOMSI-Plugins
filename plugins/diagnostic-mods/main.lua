@@ -12,6 +12,51 @@
 local fmt, ui = omsi.fmt, omsi.ui
 local PANEL = "diagnostic"
 
+-- Déplacer la fenêtre ------------------------------------------------------------------
+-- Le bouton aux 4 flèches donne la souris à la fenêtre : on la fait glisser, et la souris
+-- revient au jeu dès qu'on la lâche. Sa place est gardée d'une partie à l'autre.
+
+local place = omsi.storage.get("place") or { dx = 0, dy = 0 }
+local place_saved = { dx = place.dx, dy = place.dy }
+local function place_x(x) return x - place.dx end
+local function place_y(y) return y + place.dy end
+
+-- `removing` : la fenêtre va être retirée, la prochaine sera posée à sa nouvelle place.
+local function remember_place(removing)
+  local dx, dy = ui.moved(PANEL)
+  if not dx then return end
+  local total = { dx = place.dx + dx, dy = place.dy + dy }
+  if total.dx ~= place_saved.dx or total.dy ~= place_saved.dy then
+    place_saved = { dx = total.dx, dy = total.dy }
+    omsi.storage.set("place", place_saved)
+    omsi.storage.save()
+  end
+  if removing then place = total end
+end
+
+local moving
+local function start_moving()
+  local dx, dy = ui.moved(PANEL)
+  moving = { dx = dx, dy = dy, since = omsi.time() }
+  ui.focus(true)
+  omsi.message("Faites glisser la fenêtre : la souris revient au jeu quand vous la lâchez.", 4)
+end
+omsi.every(0.2, function()
+  local m = moving
+  if not m then return end
+  if not ui.focused() then moving = nil; remember_place(false); return end
+  local dx, dy = ui.moved(PANEL)
+  if dx ~= m.dx or dy ~= m.dy then m.dx, m.dy, m.changed = dx, dy, omsi.time() end
+  local _, _, left = omsi.input.mouse()
+  if (m.changed and not left and omsi.time() - m.changed > 0.3) or (not m.changed and omsi.time() - m.since > 15) then
+    moving = nil
+    ui.focus(false)
+    remember_place(false)
+  end
+end)
+omsi.every(5, function() remember_place(false) end)
+omsi.on("stop", function() remember_place(false) end)
+
 local settings = omsi.plugin.settings({
   { key = "auto", type = "bool", label = "Analyser en montant dans un bus", default = true },
   { key = "fps_min", type = "number", label = "Signaler les tuiles sous (images/s)", default = 30, min = 10, max = 120, step = 5 },
@@ -24,6 +69,8 @@ omsi.on("setting", function(key, value) settings[key] = value end)
 local findings = {}      -- { level, area, text, hint }
 local last_run = nil
 local page = 1
+local only_bad = omsi.data.only_bad == true   -- n'afficher que ce qui est à corriger
+local compared = nil     -- { fixed = {...}, new = n } par rapport à l'analyse d'avant
 local PER_PAGE = 7
 
 -- Relevés pendant la conduite
@@ -239,18 +286,160 @@ local function check_driving()
   end
 end
 
-local function run()
+-- Comparaison avec l'analyse d'avant, pour le même bus sur la même carte. Ce qui dépend de la
+-- conduite (images par seconde, chocs, voies) n'est pas comparé : il change à chaque trajet.
+local COMPARED = { Carte = true, Horaire = true, Bus = true, Girouette = true, Billets = true, HOF = true, Service = true, Lignes = true }
+
+local function compare()
+  local map = omsi.map.name()
+  if not map or not omsi.has_vehicle() then compared = nil return end
+  local where = map .. "|" .. basename(omsi.bus.file())
+  if omsi.duty.active() then where = where .. "|service" end
+  local all = omsi.storage.get("analyses") or {}
+  local now, known = {}, {}
+  for _, f in ipairs(findings) do
+    if (f.level == "error" or f.level == "warn") and COMPARED[f.area] then
+      now[#now + 1] = f.area .. " : " .. f.text
+      known[now[#now]] = true
+    end
+  end
+  local before
+  for i, a in ipairs(all) do
+    if a.where == where then before = table.remove(all, i) break end
+  end
+  compared = nil
+  if before then
+    compared = { fixed = {}, new = 0 }
+    local had = {}
+    for _, text in ipairs(before.list) do
+      had[text] = true
+      if not known[text] then compared.fixed[#compared.fixed + 1] = text end
+    end
+    for _, text in ipairs(now) do
+      if not had[text] then compared.new = compared.new + 1 end
+    end
+  end
+  table.insert(all, 1, { where = where, list = now })
+  while #all > 40 do table.remove(all) end
+  omsi.storage.set("analyses", all)
+end
+
+local function sort_findings()
+  table.sort(findings, function(a, b)
+    if LEVELS[a.level] ~= LEVELS[b.level] then return LEVELS[a.level] < LEVELS[b.level] end
+    if a.area ~= b.area then return a.area < b.area end
+    return a.text < b.text
+  end)
+end
+
+local function safe_compare()
+  local ok, err = pcall(compare)
+  if not ok then omsi.warn("Comparaison impossible : " .. tostring(err)) end
+end
+
+-- Toutes les lignes de la carte -------------------------------------------------------------
+-- Chaque terminus de l'horaire doit être dans le HOF. Une grande carte a des centaines de
+-- services : ils sont lus petit à petit, pour ne pas ralentir le jeu.
+
+local scan = nil         -- en cours : { queue, next, total, missing, order }
+local scanned = nil      -- le résultat gardé : { where, missing, order, total, failed }
+local show_panel         -- plus bas
+
+local function scan_place()
+  local hof = omsi.hof.get()
+  if not hof then return nil end
+  return tostring(omsi.map.name()) .. "|" .. tostring(omsi.bus.file()) .. "|" .. tostring(hof.path or hof.name)
+end
+
+local function add_lines()
+  if scan then return end
+  if not scanned or scanned.where ~= scan_place() then return end
+  for i = 1, math.min(#scanned.order, 10) do
+    local name = scanned.order[i]
+    add("error", "Lignes", string.format("Terminus « %s » absent du HOF (ligne %s)", name,
+      table.concat(scanned.missing[name], ", ", 1, math.min(#scanned.missing[name], 5))),
+      "La girouette et l'IBIS ne le trouveront pas. Ajoutez-le au HOF, ou corrigez son nom dans l'horaire.")
+  end
+  if #scanned.order > 10 then
+    add("error", "Lignes", string.format("Et %d autre(s) terminus absent(s) du HOF.", #scanned.order - 10))
+  end
+  if #scanned.order == 0 and scanned.total > 0 then
+    add("ok", "Lignes", string.format("%d service(s) lu(s) : tous les termini sont dans le HOF.", scanned.total - scanned.failed))
+  end
+  if scanned.failed > 0 then
+    add("info", "Lignes", scanned.failed .. " service(s) illisible(s) dans l'horaire.")
+  end
+end
+
+local function start_scan(again)
+  local where = scan_place()
+  if not where then scan = nil return end
+  if scan and scan.where == where then return end
+  if not again and scanned and scanned.where == where then return end
+  local queue = {}
+  for _, l in ipairs(omsi.timetable.lines()) do
+    for _, t in ipairs(l.tours or {}) do queue[#queue + 1] = { l.name, t.number } end
+  end
+  scan = #queue > 0 and { where = where, queue = queue, next = 1, missing = {}, order = {}, known = {}, failed = 0 } or nil
+end
+
+omsi.every(0.1, function()
+  local s = scan
+  if not s then return end
+  if s.where ~= scan_place() then scan = nil return end   -- le bus a changé
+  local t0 = omsi.util.ms()
+  while s.next <= #s.queue and omsi.util.ms() - t0 < 5 do
+    local line, number = s.queue[s.next][1], s.queue[s.next][2]
+    s.next = s.next + 1
+    local ok, tour = pcall(omsi.timetable.tour, line, number)
+    if not ok or not tour then
+      s.failed = s.failed + 1
+    else
+      for _, trip in ipairs(tour.trips or {}) do
+        local name = trip.terminus
+        if name and name ~= "" then
+          if s.known[name] == nil then s.known[name] = omsi.hof.terminus(name) ~= nil end
+          if not s.known[name] then
+            if not s.missing[name] then
+              s.missing[name] = {}
+              s.order[#s.order + 1] = name
+            end
+            local lines, label, there = s.missing[name], tostring(trip.line or line), false
+            for _, x in ipairs(lines) do there = there or x == label end
+            if not there then lines[#lines + 1] = label end
+          end
+        end
+      end
+    end
+  end
+  if s.next > #s.queue then
+    table.sort(s.order)
+    scanned = { where = s.where, missing = s.missing, order = s.order, total = #s.queue, failed = s.failed }
+    scan = nil
+    add_lines()
+    sort_findings()
+    safe_compare()
+    if settings.alerte and #scanned.order > 0 then
+      ui.toast(#scanned.order .. " terminus de l'horaire absent(s) du HOF. Ctrl+G pour les voir.",
+        { title = "Lignes de la carte", icon = "warning", color = "#F4B400", seconds = 8 })
+    end
+    show_panel()
+  end
+end)
+
+local function run(again)
   findings = {}
   local t0 = omsi.util.ms()
   for _, step in ipairs({ check_game, check_map, check_bus, check_duty, check_driving }) do
     local ok, err = pcall(step)
     if not ok then add("warn", "Diagnostic", "Une vérification a échoué : " .. tostring(err)) end
   end
-  table.sort(findings, function(a, b)
-    if LEVELS[a.level] ~= LEVELS[b.level] then return LEVELS[a.level] < LEVELS[b.level] end
-    return a.area < b.area
-  end)
-  last_run = { clock = omsi.info_value("clock"), ms = omsi.util.ms() - t0, date = omsi.util.date() }
+  start_scan(again)
+  add_lines()
+  sort_findings()
+  -- la comparaison attend la fin de la lecture des lignes
+  if not scan then safe_compare() else compared = nil end
+  last_run = { clock = omsi.info_value("clock"), ms = omsi.util.ms() - t0, date = os.date("*t") }
   page = 1
 end
 
@@ -265,14 +454,19 @@ end
 local function write_report()
   if not last_run then run() end
   local d = last_run.date
-  local name = string.format("rapport-%04d%02d%02d-%02d%02d%02d.txt", d.year, d.month, d.day, d.hour, d.minute, d.second)
+  local name = string.format("rapport-%04d%02d%02d-%02d%02d%02d.txt", d.year, d.month, d.day, d.hour, d.min, d.sec)
   local n = totals()
   local out = {
     "Rapport de diagnostic openOMSI",
-    string.format("Date : %04d-%02d-%02d %02d:%02d UTC", d.year, d.month, d.day, d.hour, d.minute),
+    string.format("Date : %02d/%02d/%04d %02d:%02d", d.day, d.month, d.year, d.hour, d.min),
     string.format("Résultat : %d problème(s), %d avertissement(s), %d info(s), %d point(s) OK", n.error, n.warn, n.info, n.ok),
     "",
   }
+  if compared then
+    out[#out + 1] = string.format("Depuis l'analyse d'avant : %d réparé(s), %d nouveau(x)", #compared.fixed, compared.new)
+    for _, text in ipairs(compared.fixed) do out[#out + 1] = "    réparé : " .. text end
+    out[#out + 1] = ""
+  end
   for _, f in ipairs(findings) do
     out[#out + 1] = string.format("[%s] %s : %s", NAMES[f.level], f.area, f.text)
     if f.hint then out[#out + 1] = "    -> " .. f.hint end
@@ -289,13 +483,18 @@ end
 
 -- Le panneau -----------------------------------------------------------------------------
 
-local function show_panel()
+function show_panel()
   if omsi.data.panel_visible ~= true then
+    remember_place(true)
     ui.remove(PANEL)
     return
   end
   local n = totals()
-  local pages = math.max(1, math.ceil(#findings / PER_PAGE))
+  local shown = {}
+  for _, f in ipairs(findings) do
+    if not only_bad or f.level == "error" or f.level == "warn" then shown[#shown + 1] = f end
+  end
+  local pages = math.max(1, math.ceil(#shown / PER_PAGE))
   page = math.max(1, math.min(page, pages))
   local children = {
     { type = "row", children = {
@@ -303,13 +502,30 @@ local function show_panel()
       { type = "text", text = "Diagnostic de mods", size = 16, weight = "bold", grow = true },
       { type = "badge", text = n.error .. " problème(s)", color = n.error > 0 and "#C62828" or "#2E7D32" },
       { type = "badge", text = n.warn .. " attention", color = n.warn > 0 and "#B26A00" or "#5F6368" },
+      { type = "button", id = "move", icon = "open_with", text = "" },
     } },
+    { type = "checkbox", id = "only_bad", text = "Seulement ce qui est à corriger", checked = only_bad },
   }
+  if compared and (#compared.fixed > 0 or compared.new > 0) then
+    children[#children + 1] = { type = "box", color = compared.new > 0 and COLORS.warn or COLORS.ok, children = {
+      { type = "text", weight = "bold", size = 13,
+        text = string.format("Depuis l'analyse d'avant : %d réparé(s), %d nouveau(x)", #compared.fixed, compared.new) },
+      #compared.fixed > 0 and { type = "text", size = 12, color = "#9AA0A6",
+        text = "Réparé : " .. compared.fixed[1] .. (#compared.fixed > 1 and " …" or "") } or { type = "space", size = 0 },
+    } }
+  end
+  if scan then
+    children[#children + 1] = { type = "text", size = 12, color = "#9AA0A6",
+      text = string.format("Lecture des lignes de la carte : %d / %d services", scan.next - 1, #scan.queue) }
+    children[#children + 1] = { type = "bar", value = (scan.next - 1) / #scan.queue, color = "#3D8BFF" }
+  end
   if #findings == 0 then
     children[#children + 1] = { type = "text", text = "Lancez une analyse.", color = "#9AA0A6" }
+  elseif #shown == 0 then
+    children[#children + 1] = { type = "text", text = "Rien à corriger, bravo !", color = COLORS.ok, weight = "bold" }
   end
-  for i = (page - 1) * PER_PAGE + 1, math.min(#findings, page * PER_PAGE) do
-    local f = findings[i]
+  for i = (page - 1) * PER_PAGE + 1, math.min(#shown, page * PER_PAGE) do
+    local f = shown[i]
     local box = { type = "box", color = COLORS[f.level], children = {
       { type = "row", children = {
         { type = "icon", name = ICONS[f.level], size = 16, color = COLORS[f.level] },
@@ -336,14 +552,13 @@ local function show_panel()
     children[#children + 1] = { type = "text", size = 11, color = "#7A7F85",
       text = string.format("Analyse à %s (heure du jeu), %d ms", last_run.clock and fmt.clock(last_run.clock) or "?", math.floor(last_run.ms)) }
   end
-  ui.set(PANEL, { anchor = "top_right", x = 16, y = 120, width = 420, accent = "#3D8BFF", draggable = true, children = children })
+  ui.set(PANEL, { anchor = "top_right", x = place_x(372), y = place_y(120), width = 420, accent = "#3D8BFF", draggable = true, grab = true, children = children })
 end
 
 local function set_visible(on)
   omsi.data.panel_visible = on
   if on then
     if not last_run then run() end
-    ui.focus(true)
   end
   show_panel()
 end
@@ -358,6 +573,9 @@ local function auto_run()
   end
   show_panel()
 end
+
+-- L'avancement de la lecture des lignes
+omsi.every(0.5, function() if scan and omsi.data.panel_visible == true then show_panel() end end)
 
 -- Relevés pendant la conduite --------------------------------------------------------------
 
@@ -399,11 +617,20 @@ end)
 omsi.on("ui_click", function(panel, element)
   if panel ~= PANEL then return end
   if element == "close" then set_visible(false) return end
-  if element == "run" then run()
+  if element == "move" then start_moving() return end
+  if element == "run" then run(true)
   elseif element == "report" then write_report()
   elseif element == "prev" then page = page - 1
   elseif element == "next" then page = page + 1 end
   show_panel()
+end)
+
+omsi.on("ui_change", function(panel, element, value)
+  if panel == PANEL and element == "only_bad" then
+    only_bad, page = value == true, 1
+    omsi.data.only_bad = only_bad
+    show_panel()
+  end
 end)
 
 omsi.input.hotkey("Ctrl+KeyG", function() set_visible(omsi.data.panel_visible ~= true) end)

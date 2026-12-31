@@ -2,9 +2,14 @@
   "id": "controle-billets",
   "name": "Contrôle des titres de transport",
   "author": "AlexLiveFrr",
-  "version": "1.0.0",
-  "description": "Some passengers board without a ticket. Check them at a stop, collect fines, keep the cash desk and get a report at the end of the duty.",
+  "version": "1.2.1",
+  "description": "Some passengers board without a ticket, more often at night or on some lines. Check them at a stop, choose between a fine and a warning, keep the cash desk and follow your totals from duty to duty. In French.",
   "license": "MIT",
-  "tags": ["tickets", "passengers", "career"],
+  "picture": "cover.jpg",
+  "tags": [
+    "tickets",
+    "passengers",
+    "career"
+  ],
   "min_game": "0.3.38"
 }

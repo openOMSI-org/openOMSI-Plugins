@@ -2,9 +2,14 @@
   "id": "enregistreur-trajets",
   "name": "Enregistreur de trajets",
   "author": "AlexLiveFrr",
-  "version": "1.0.0",
-  "description": "Records every trip (route, speed, delay, stops, crashes) to JSON and a text summary you can share, keeps best times, and draws a recorded trip on the road as a speed-coloured trace. Files stay on your computer.",
+  "version": "1.2.0",
+  "description": "Records every trip (route, speed, delay, stops, crashes), shows the live gap to your best time, compares two trips, draws a trip on the road as a speed-coloured trace and exports the list for a spreadsheet. Files stay on your computer. In French.",
   "license": "MIT",
-  "tags": ["recording", "statistics", "duty"],
+  "picture": "cover.jpg",
+  "tags": [
+    "recording",
+    "statistics",
+    "duty"
+  ],
   "min_game": "0.3.36"
 }

@@ -2,9 +2,14 @@
   "id": "diagnostic-mods",
   "name": "Diagnostic de mods",
   "author": "AlexLiveFrr",
-  "version": "1.0.0",
-  "description": "Checks the loaded map, bus, HOF, tickets and timetable for common mod problems, notes slow tiles, crashes at a standstill and roads without lanes, and writes a report file for bug reports. Nothing is sent anywhere.",
+  "version": "1.2.0",
+  "description": "Checks the loaded map, bus, HOF, tickets and every tour of the timetable for common mod problems, shows what was fixed since the last check, notes slow tiles and crashes at a standstill, and writes a report file. Nothing is sent anywhere. In French.",
   "license": "MIT",
-  "tags": ["tools", "modding", "debug"],
+  "picture": "cover.jpg",
+  "tags": [
+    "tools",
+    "modding",
+    "debug"
+  ],
   "min_game": "0.3.40"
 }

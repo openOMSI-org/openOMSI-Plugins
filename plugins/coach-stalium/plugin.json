@@ -1,0 +1,15 @@
+{
+  "id": "coach-stalium",
+  "name": "Coach de conduite Stalium",
+  "author": "AlexLiveFrr",
+  "version": "1.2.0",
+  "description": "Live driving rating and smoothness gauge, advice before stops and red lights, warnings for harsh driving, a goal for each trip, medals, and your progress over time. Nothing is sent anywhere. In French.",
+  "license": "MIT",
+  "picture": "cover.jpg",
+  "tags": [
+    "driving",
+    "statistics",
+    "duty"
+  ],
+  "min_game": "0.3.38"
+}
