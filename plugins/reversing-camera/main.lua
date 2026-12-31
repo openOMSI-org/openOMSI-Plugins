@@ -16,7 +16,6 @@ local FRONT = shape.HALF[3]
 
 local settings = omsi.plugin.settings({
   { key = "volume", type = "number", label = "Volume of the beeps (%)", default = 100, min = 0, max = 200, step = 10 },
-  { key = "beeper", type = "bool", label = "Warning beeper outside the bus", default = true },
   { key = "old", type = "bool", label = "Also in old buses (from before the low floor)", default = false },
   { key = "key", type = "text", label = "Key that switches it on and off", default = "Alt+KeyR" },
   { key = "side", type = "number", label = "Move the monitor to the side (cm)", default = 0, min = -60, max = 60, step = 1 },
@@ -30,7 +29,7 @@ local live, looked = false, nil
 local turned_gear = {}       -- selectors seen in another position than reverse
 local clock, measured, checked = 0, 0, 0
 local distances, shown = {}, {}
-local steady, beeper, wait = nil, nil, 0
+local steady, wait = nil, 0
 local pressed, hotkey = false, nil
 
 local function put(id, m, colour, more)
@@ -269,8 +268,7 @@ end
 
 local function quiet()
   if steady then omsi.audio.stop(steady) end
-  if beeper then omsi.audio.stop(beeper) end
-  steady, beeper, wait = nil, nil, 0
+  steady, wait = nil, 0
 end
 
 local function clear()
@@ -340,21 +338,6 @@ local function beeps(dt)
     else
       wait = 0
     end
-  end
-  if settings.beeper then
-    local x, y, z, _, _, _, fx, fy, fz = omsi.body_frame(bus.section)
-    local at = {
-      x = x + fx * bus.bumper, y = y + fy * bus.bumper, z = z + fz * bus.bumper + 0.6,
-      volume = 0.34 * loud * (inside and 0.15 or 1), range = 4,
-    }
-    if beeper and omsi.audio.playing(beeper) then omsi.audio.set(beeper, at)
-    else
-      at.loop = true
-      beeper = omsi.audio.play("reversing.wav", at)
-    end
-  elseif beeper then
-    omsi.audio.stop(beeper)
-    beeper = nil
   end
 end
 
