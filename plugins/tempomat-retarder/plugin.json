@@ -1,0 +1,9 @@
+{
+  "id": "tempomat-retarder",
+  "name": "Tempomat & Retarder",
+  "author": "xPumpkinHollow99x",
+  "version": "1.0.1",
+  "description": "Temporärer Tempomat mit Zonen-Schnellwahl, Berg-Retarder, Vollgas-Modus und anpassbaren Hotkeys.",
+  "license": "MIT",
+  "tags": ["tempomat", "retarder", "hud", "fahren"],
+}
