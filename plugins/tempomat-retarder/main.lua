@@ -1,5 +1,5 @@
 -- plugins/tempomat.lua
--- Tempomat mit Haltestellenbrems-Sperre während der Fahrt, Hotkeys & Vollgas-Modus
+-- Tempomat mit openOMSI-Einstellungen, lesbaren Hotkey-Labels & Vollgas-Modus
 
 local cruise_on = false
 local set_kmh = 0
@@ -48,7 +48,6 @@ local function get_bus_max_speed()
     return 85
 end
 
--- Verhindert, dass Numpad- (Türfreigabe/Haltestellenbremse) bei aktivem Tempomat greift
 local bus_stop_vars = {
     "bremse_halte",
     "bremse_halte_sw",
@@ -90,11 +89,13 @@ local function switch_retarder(enable)
     return true
 end
 
+-- Sauberes Nullsetzen ohne Nachlaufen beim Abschalten
 local function stop_cruise(msg)
     if not cruise_on then return end
     cruise_on = false
     current_brake = 0
     current_throttle = 0
+    omsi.bus.hold_controls({ throttle = 0, brake = 0 }, 0.01)
     omsi.bus.release_controls()
     switch_retarder(false)
     if msg then omsi.message(msg, 2) end
@@ -292,7 +293,6 @@ omsi.every(0.05, function()
     end
     if not cruise_on then return end
 
-    -- Haltestellenbremse & Türfreigabe blockieren, solange Tempomat aktiv ist
     suppress_bus_stop_brake()
 
     if omsi.input and omsi.input.action and omsi.input.action("brake") then
@@ -351,7 +351,8 @@ omsi.every(0.05, function()
         current_brake = math.max(target_brake, current_brake - 0.025)
     end
 
-    omsi.bus.hold_controls({ throttle = current_throttle, brake = current_brake }, 0.15)
+    -- Kürzere Haltezeit (0.08s statt 0.15s) verhindert Überschneidung beim Bremsen
+    omsi.bus.hold_controls({ throttle = current_throttle, brake = current_brake }, 0.08)
 end)
 
 omsi.every(0.1, draw_panel)
